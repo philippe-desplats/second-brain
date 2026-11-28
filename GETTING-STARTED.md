@@ -28,14 +28,14 @@ The agent interviews you briefly (tone, addressing, language, constraints) and w
 
 ## Day 4-5: work normally, capture as you go
 
-Use the production skills on real work: `/ops-email` for a reply you actually need to send, `/ops-meeting-minutes` after a real call. When something arrives that you cannot classify in ten seconds, drop it in `inbox/` and move on. That is what it is for.
+Use the production skills on real work: `/write-email` for a reply you actually need to send, `/to-minutes` after a real call. When something arrives that you cannot classify in ten seconds, drop it in `inbox/` and move on. That is what it is for.
 
 ## Day 6: close a session, then reopen it
 
 At the end of a real working session, before you close the session:
 
 ```
-> /close-session
+> /wrap-up
 ```
 
 It writes what got done, what comes next and what is blocking into the project, as a dated note in its `sessions/` folder. The next day, open the same project and watch the agent start from that note instead of asking you where you left off. That round trip is the whole point; you only feel it on the second day.
@@ -45,19 +45,20 @@ The daily journal is the lighter version of the same idea. If you use Obsidian, 
 ## Day 7: first curation ritual
 
 ```
-> /curate -w 7
+> /review-knowledge -w 7
 ```
 
-It scans the week, and proposes what to distill, archive, or map. With one week of data it will mostly find nothing: that is fine. You are installing the ritual, not harvesting yet. Approve or reject each suggestion; nothing moves without you.
+It scans the week, and proposes what to distill, archive, or map. With one week of data it will mostly find nothing: that is fine. You are installing the ritual, not harvesting yet. Approve or reject each suggestion, nothing moves without you.
 
-If you know you will forget, automate the reminder: `/sb-init` (step 6) can schedule `basic-memory/scripts/curation_reminder.py` weekly on macOS, Linux, or Windows. It drops a note in `inbox/` and fires a system notification; you then open an agent session and run `/curate -w 7` (or `-r` to just generate the report file into `atlas/reviews/` before deciding).
+If you know you will forget, automate the reminder: `/sb-init` (step 6) can schedule `basic-memory/scripts/curation_reminder.py` weekly on macOS, Linux, or Windows. It drops a note in `inbox/` and fires a system notification; you then open an agent session and run `/review-knowledge -w 7` (or `-r` to just generate the report file into `atlas/reviews/` before deciding).
 
 ## Week 2 and beyond
 
-- The third time you explain or do the same thing, `/distill` it into `knowledge/`.
-- When `inbox/` items are 7 days old, `/curate` will nag you. Listen to it.
+- The third time you explain or do the same thing, `/to-knowledge` it into `knowledge/`.
+- When `inbox/` items are 7 days old, `/review-knowledge` will nag you. Listen to it.
 - Check `/sb-doctor` once a month: it reports orphan notes, broken conventions, and frontmatter drift.
-- When a topic accumulates 10+ notes, `/moc-new` gives it a map.
+- When a topic accumulates 10+ notes, `/to-map` gives it a map.
+- Read what your second brain learned: `/weekly-review` opens on it, `/to-reading` shows any note in your format, and `/mark-read` records that you read it and takes your corrections. Agents may distill without you, reading is what keeps the knowledge yours.
 - Re-read `sources/internal/second-brain-charter.md` whenever the system starts feeling like homework. If the wedge flow is not saving you time, fix that before adding anything new.
 
 ## The three questions, one more time

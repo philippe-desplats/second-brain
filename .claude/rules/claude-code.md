@@ -12,7 +12,7 @@ The workspace instructions live in `AGENTS.md` at the root, which Claude Code re
   - Example: a skill's YAML question block becomes one `AskUserQuestion` call with the same header and options.
 
 - **ALWAYS** invoke a skill through the Skill tool or its `/name` command when a skill tells you to run another one.
-  - Example: `/curate` delegating a distillation calls the `distill` skill, it never redoes the work inline.
+  - Example: `/review-knowledge` delegating a distillation calls the `to-knowledge` skill, it never redoes the work inline.
 
 - The `librarian` subagent in `.claude/agents/librarian.md` preloads the `librarian` skill, which carries the curation role for every harness.
 - The `PostToolUse` hook in `.claude/settings.json` reruns the title alias pass after every Write or Edit in the note zones. Other harnesses wire the same script, see `docs/harnesses.md`.

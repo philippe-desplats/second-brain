@@ -73,10 +73,13 @@ Basic Memory reads its ignore list from `$BASIC_MEMORY_CONFIG_DIR/.bmignore` whe
 ```
 templates/
 /AGENTS.md
+/log/
 CONTRIBUTING.md
 CHANGELOG.md
 GETTING-STARTED.md
 ```
+
+`/log/` is the operations log (see `AGENTS.md`, Logging writes), infrastructure rather than notes. It is anchored, so on Basic Memory 1.0 or later it drops only a `log/` folder sitting at a project root. The file is global, so that holds for every project on the machine: say so, and skip the line if another project keeps notes in a root `log/` folder.
 
 **Locate and clean the file first.** Decide on the file's existence (`test -f`), never on `command -v bm`: `bm` is often installed by `uv` outside the agent shell PATH, so a missing command says nothing about the file. If the file exists, look for a line that is exactly `AGENTS.md` or `CLAUDE.md`. A 0.7.0 setup wrote a bare `AGENTS.md`, which now matches every entity context and drops them all from the index. On a rerun (`/sb-init -r`) and on a first run alike, show the lines found and, with confirmation, delete them. Then, on Basic Memory 1.0 or later, keep or add `/AGENTS.md`. Below 1.0, add nothing for the root file.
 

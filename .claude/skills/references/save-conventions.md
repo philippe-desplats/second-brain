@@ -147,7 +147,7 @@ Same logic but the path is `sources/personal/{project}/...`. Relations optional.
 ## Examples
 
 ```
-/ops-email for Globex about site progress
+/write-email for Globex about site progress
 -> sources/clients/globex/website-redesign/emails/2026-03-13-01-out-progress-update.md (type: email)
 
 /ops-meeting-notes of a meeting transcript with Globex
@@ -162,7 +162,7 @@ Same logic but the path is `sources/personal/{project}/...`. Relations optional.
 /ops-sale-quote for new prospect
 -> sources/clients/{prospect}/{project}/deliverables/2026-03-13-writing-quote.md (type: deliverable)
 
-/ops-proposal for Initech
+/write-proposal for Initech
 -> sources/clients/initech/legacy-migration/2026-03-13-writing-proposal.md (type: writing)
 
 /ops-contract for Globex

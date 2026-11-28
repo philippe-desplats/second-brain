@@ -80,7 +80,7 @@ It exists because the git recipe in the README covers only part of a release. Th
 
 - **Files that live in a data zone.** The 0.5.0 Bases views ship in `atlas/maps/`, so the recipe pulls none of them. New files conflict with nothing and can be checked out by name, but somebody has to say which.
 - **Files the cloner owns and has edited.** `atlas/home.md` is their hub. It cannot be checked out without destroying their work, so the change has to be described well enough that an agent can merge it.
-- **Their own notes, written against the old contract.** The 0.4.0 `/ops-init-project` emitted project briefs with no `type:`, which the 0.5.0 views filter on. No git operation repairs data, and a migration script cannot ask the questions a half-typed note raises.
+- **Their own notes, written against the old contract.** The 0.4.0 `/start-project` emitted project briefs with no `type:`, which the 0.5.0 views filter on. No git operation repairs data, and a migration script cannot ask the questions a half-typed note raises.
 
 The two differ in kind, not in length. The stock prompt carries **operations**: exact commands, exact paths, in order. The customized prompt carries **intents**: for each change, the problem it solves and the shape it took upstream, so an agent can re-derive it inside a fork whose files no longer match ours. It must also name what upstream deliberately did not change, or the agent helpfully "fixes" it, and it must allow **skip** as a first-class outcome with a one-line justification, since a fork that already solves a problem its own way should not receive our version of the solution on top.
 

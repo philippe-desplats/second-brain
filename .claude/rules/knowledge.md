@@ -76,15 +76,17 @@ Every distilled note carries a one-line provenance at the top of its body statin
 _Distilled from Globex and Initech onboardings on 2026-07-02. See Relations for sources._
 ```
 
-## Promotion and the quarantine rule
+## Promotion, reading, and the quarantine rule
 
-Nothing reaches `knowledge/` without a human deciding it should. Two mechanisms enforce it.
+Knowledge is created by the agent so that nothing is lost for lack of time or energy, and read by the owner so that it stays knowledge. Three mechanisms hold that together.
 
-**The gate.** `/distill` is the only skill that writes into `knowledge/`, and it shows the draft for approval before saving. `archive` is forbidden from touching the zone, `moc-new` writes only to `atlas/maps/`, and `curate` writes nowhere itself. Approving a draft is a review, not a claim of authorship: the note keeps `written_by: agent`.
+**The gate.** `/to-knowledge` is the only skill that writes into `knowledge/`. By default it shows the draft for approval before saving. With `-a`, or when the owner asks it to proceed unattended, it publishes without approval. Either way the note carries `written_by: agent`, since approval is a review, not authorship. `archive-project` is forbidden from touching the zone, `to-map` writes only to `atlas/maps/`, and `review-knowledge` writes nowhere itself.
 
-**The quarantine.** `inbox/` is where machine-produced material lands while it waits to be classified. A note carrying `written_by: agent` is never moved straight into `knowledge/`; it goes through `/distill` like any other candidate, which means it must also clear the three-occurrence threshold.
+**The read.** A note the owner has gone through carries `owner_reviewed: YYYY-MM-DD`, set by `/mark-read`, which also takes the owner's corrections and their feedback on the format. `/to-reading` shows any note in the owner's reading profile (`.claude/skills/references/reading-profile.md`). `/weekly-review` lists the knowledge created since the last review and puts the unread notes forward.
 
-The reason is the failure mode this zone exists to prevent. A distilled note is read months later as settled understanding. If the owner can no longer tell which of those notes they actually thought through, the zone stops being knowledge and becomes a pile of plausible text.
+**The quarantine.** `inbox/` is where machine-produced material lands while it waits to be classified. A note carrying `written_by: agent` is never moved straight into `knowledge/`, it goes through `/to-knowledge` like any other candidate, which means it must also clear the three-occurrence threshold.
+
+The reason is the failure mode this zone exists to prevent. A distilled note is read months later as settled understanding. An agent-written note nobody has read can carry an error that looks established, so the provenance and the read stay visible on every note, and the weekly review keeps the unread ones in front of the owner.
 
 ## Forbidden rules
 

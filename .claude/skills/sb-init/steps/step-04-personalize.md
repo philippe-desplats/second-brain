@@ -21,7 +21,7 @@ Announce the action list, get one confirmation, then execute all of it.
 
 ### 1. Write the config and fill the AGENTS.md profile block
 
-**First, `.sb-config.json`** (machine-readable source of truth): set `initialized: true`, `owner`, `organization`, `profile`, `working_language`, and `working_language_secondary` (null if none). Leave `basic_memory_project` and `harnesses` for step 5 and `curation_ritual` for step 6, and **leave `zones` untouched for now**: section 5 writes it once the prune has actually happened. Writing the intended list here would be a lie if the safety gate in section 5 refuses to delete a non-empty zone, and every skill resolves the zone list from that array, so the owner's data would become invisible to the whole workspace. Delete `.sb-init-answers.json` if it exists (the run is completing). Keep `schema` and `boilerplate_version` untouched. Update `demo_content` to `"removed"` if the demo is deleted in section 4.
+**First, `.sb-config.json`** (machine-readable source of truth): set `initialized: true`, `owner`, `organization`, `profile`, `working_language`, `working_language_secondary` (null if none), and `reading_profile` (the object from step 3, or null). Leave `basic_memory_project` and `harnesses` for step 5 and `curation_ritual` for step 6, and **leave `zones` untouched for now**: section 5 writes it once the prune has actually happened. Writing the intended list here would be a lie if the safety gate in section 5 refuses to delete a non-empty zone, and every skill resolves the zone list from that array, so the owner's data would become invisible to the whole workspace. Delete `.sb-init-answers.json` if it exists (the run is completing). Keep `schema` and `boilerplate_version` untouched. Update `demo_content` to `"removed"` if the demo is deleted in section 4.
 
 **Then mirror it** into the root `AGENTS.md`, replacing the content between `<!-- sb-init:profile -->` and `<!-- /sb-init:profile -->`:
 
@@ -31,6 +31,7 @@ Announce the action list, get one confirmation, then execute all of it.
 - **Profile**: {profile}
 - **Working language**: {working_language}
 - **Basic Memory project**: pending (set in step 5)
+- **Reading profile**: {one line from reading-profile.md, "Where it lives", or "not set"}
 ```
 
 Remove the "If the profile above says NOT CONFIGURED" warning paragraph. If zones were pruned, also remove the corresponding rows from the "Detailed paths" table.
@@ -107,7 +108,7 @@ date: {today}
 - Signature: {comm_defaults.signature}
 
 ## Strategy notes
-*To be filled as strategy notes accumulate. The /distill skill will point here.*
+*To be filled as strategy notes accumulate. The /to-knowledge skill will point here.*
 
 ## Relations
 - see_also [[Second brain charter]]
@@ -172,7 +173,7 @@ For each zone NOT in `{zones}`:
 - `AGENTS.md`: confirm the `sources/partners/{partner}/` path-table row is gone (section 1 removes it) and that no partner mention survives elsewhere in the file
 - **Leave the maintenance scripts untouched** (`check_symmetric_relations.py`, `retype_files.py`, `auto_link_entities.py`, `add_observations_from_frontmatter.py`, `generate_indexes.py`): they are zone-agnostic, do nothing when no partner-context note exists, and keep working if the owner re-adds the zone later with a simple `mkdir`. The same goes for generic prose mentions of partners in `communication.md`, `knowledge.md`, and `emails.md`: leave them.
 - `.obsidian/graph.json`: remove the color group whose query targets the pruned zone's context type, so the graph configuration stops describing a type that no longer exists.
-- **Leave the skills untouched too**, and for a stronger reason than prose: the places that act on a zone resolve the list at runtime from the `zones` array in `.sb-config.json` (or from the zone directories present on disk), so they already degrade to the zones the owner kept. That covers the weekly-pulse scan coverage, the `ops-init-project` category question and its entity-context creation, and the `capture` classification. Hand-pruning them would only break the workspace the day the owner re-adds the zone.
+- **Leave the skills untouched too**, and for a stronger reason than prose: the places that act on a zone resolve the list at runtime from the `zones` array in `.sb-config.json` (or from the zone directories present on disk), so they already degrade to the zones the owner kept. That covers the weekly-pulse scan coverage, the `start-project` category question and its entity-context creation, and the `capture` classification. Hand-pruning them would only break the workspace the day the owner re-adds the zone.
 
 #### 5c. Loop until the grep is silent
 

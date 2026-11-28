@@ -3,7 +3,7 @@
 
 Schedule this script (launchd on macOS, cron on Linux, Task Scheduler on Windows);
 it never runs the assistant itself. The owner opens Claude Code and runs
-/curate -w 7 when they see the reminder. Idempotent: one reminder per day
+/review-knowledge -w 7 when they see the reminder. Idempotent: one reminder per day
 maximum, and the notification fires only when that day's reminder is written,
 so a scheduler running it hourly notifies once a day.
 
@@ -21,7 +21,7 @@ from pathlib import Path
 WORKSPACE = Path(__file__).resolve().parent.parent.parent
 INBOX = WORKSPACE / "inbox"
 
-MESSAGE = "Curation time: open Claude Code and run /curate -w 7"
+MESSAGE = "Curation time: open Claude Code and run /review-knowledge -w 7"
 
 
 def write_reminder(today):

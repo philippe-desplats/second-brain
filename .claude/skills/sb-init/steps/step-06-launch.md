@@ -41,11 +41,11 @@ Materializes the five indexes `atlas/home.md` links to; re-run it after any writ
 
 Explain the single ritual:
 
-> "Once a week, run `/curate -w 7`. It scans what accumulated, and proposes what to distill into knowledge, what to archive, what deserves a map. You approve or reject each suggestion. That is the whole discipline; everything else follows from it."
+> "Once a week, run `/review-knowledge -w 7`. It scans what accumulated, and proposes what to distill into knowledge, what to archive, what deserves a map. You approve or reject each suggestion. That is the whole discipline; everything else follows from it."
 
-Ask which day suits them, set `curation_ritual` in `.sb-config.json` (e.g. `"friday, /curate -w 7"`), and mirror a line in the AGENTS.md profile block: `Curation ritual: {day}, /curate -w 7`.
+Ask which day suits them, set `curation_ritual` in `.sb-config.json` (e.g. `"friday, /review-knowledge -w 7"`), and mirror a line in the AGENTS.md profile block: `Curation ritual: {day}, /review-knowledge -w 7`.
 
-Then offer to automate the REMINDER (optional, individual confirmation, same pattern as the Basic Memory reindex in step 5). The scheduled job never runs the assistant: it executes `basic-memory/scripts/curation_reminder.py`, which drops a reminder note in `inbox/` and fires an OS notification. The owner then opens their agent harness and runs `/curate -w 7` themselves (or asks for the `curate` skill by name where the harness has no slash commands) (`-r` if they just want the report file first).
+Then offer to automate the REMINDER (optional, individual confirmation, same pattern as the Basic Memory reindex in step 5). The scheduled job never runs the assistant: it executes `basic-memory/scripts/curation_reminder.py`, which drops a reminder note in `inbox/` and fires an OS notification. The owner then opens their agent harness and runs `/review-knowledge -w 7` themselves (or asks for the `review-knowledge` skill by name where the harness has no slash commands) (`-r` if they just want the report file first).
 
 ```bash
 python3 {workspace-path}/basic-memory/scripts/curation_reminder.py
@@ -79,7 +79,7 @@ git add -A && git commit -m "chore: initialize second brain workspace"
 | First note | {path of the note filed in 1} |
 | Harnesses | {harnesses, or "none selected"} |
 | Basic Memory | {bm_project or "not used"} |
-| Ritual | {day}: /curate -w 7 |
+| Ritual | {day}: /review-knowledge -w 7 |
 
 Where to go from here:
 - File things as they happen; when unsure, drop them in inbox/ (7-day rule).

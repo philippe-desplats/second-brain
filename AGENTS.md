@@ -13,6 +13,7 @@ The machine-readable source of truth is `.sb-config.json` (written by `/sb-init`
 - **Profile**: NOT CONFIGURED (agency | freelance | solopreneur | personal)
 - **Working language**: NOT CONFIGURED
 - **Basic Memory project**: NOT CONFIGURED
+- **Reading profile**: not set
 <!-- /sb-init:profile -->
 
 **If the profile above says NOT CONFIGURED, stop and tell the owner to run the `sb-init` skill first.** The workspace is not ready for real work until initialization completes.
@@ -66,7 +67,7 @@ Before answering any question about an entity, a project, or past work:
 2. **Then read the files** for authoritative content: the entity's `AGENTS.md`, then the relevant project folder, then `sources/internal/CONTEXT.md` for business context.
 3. If no local data exists, say so explicitly and ask whether to create a context file.
 
-**Resuming work on a project**: read its last session memory first, `sources/{zone}/{entity}/{project}/sessions/` sorted by name, most recent last, or `bm_search` with `note_types=["session"]`. It carries what was done, what is next, and what is blocked, written by `/close-session` at the end of the previous session. Everything else in the project is context; that file is the state.
+**Resuming work on a project**: read its last session memory first, `sources/{zone}/{entity}/{project}/sessions/` sorted by name, most recent last, or `bm_search` with `note_types=["session"]`. It carries what was done, what is next, and what is blocked, written by `/wrap-up` at the end of the previous session. Everything else in the project is context; that file is the state.
 
 **NEVER** invent context. When the user mentions a name or asks "what did we do for X", always search local files before responding.
 
@@ -142,14 +143,33 @@ Before invoking any skill, consult `.claude/skill-registry.md` to select the bes
 
 ## Workspace maintenance
 
-The second brain is maintained, not built once. Four skills form the curation cycle, orchestrated by the `librarian` skill, always with human validation:
+The second brain is maintained, not built once. Four skills form the curation cycle, orchestrated by the `librarian` skill, with the owner's validation where the skill asks for it:
 
 | Skill | Role | Trigger |
 |---|---|---|
-| `/curate` | Scan and propose distill / archive / moc actions | Weekly (`-w 7`) or monthly (`-w 30`) review |
-| `/distill` | Promote a recurring pattern from `sources/` to `knowledge/` | Third repetition of a topic |
-| `/moc-new` | Create a Map of Content in `atlas/maps/` | Dense topic, 10+ notes |
-| `/archive` | Move a dead project to `archives/` via `git mv` | `status: done` or `cancelled` for 6+ months |
+| `/review-knowledge` | Scan and propose distill / archive / moc actions | Weekly (`-w 7`) or monthly (`-w 30`) review |
+| `/to-knowledge` | Promote a recurring pattern from `sources/` to `knowledge/` | Third repetition of a topic |
+| `/to-map` | Create a Map of Content in `atlas/maps/` | Dense topic, 10+ notes |
+| `/archive-project` | Move a dead project to `archives/` via `git mv` | `status: done` or `cancelled` for 6+ months |
+
+Knowledge is written by agents so that nothing is lost, and it is only worth something once read. Two skills close that loop:
+
+| Skill | Role |
+|---|---|
+| `/to-reading` | Show a note, a folder, or the week's new knowledge in the owner's reading profile, never changing the note |
+| `/mark-read` | Record that the owner read a note (`owner_reviewed`), apply their corrections, adjust the reading profile |
+
+The reading profile lives in `.sb-config.json` (`reading_profile`). Its interview and rendering rules are in `.claude/skills/references/reading-profile.md`. When you present a knowledge note to the owner, follow those rules.
+
+### Logging writes
+
+Every write into the workspace leaves one line in the operations log, `log/YYYY-MM.md`, so the next agent, in any harness, can see what changed since a given date. Skills do it at the end of their run. Do the same for any write you make outside a skill:
+
+```sh
+python3 -I basic-memory/scripts/log_event.py --skill {skill or agent} --action "{what, in a few words}" --path {path} [--path {path}]
+```
+
+Read the log by month and by date, `grep '^- \[2026-11-2' log/2026-11.md`, never whole. It is infrastructure, not a note: no frontmatter, not indexed. `basic-memory/scripts/backfill_log.py` rebuilds it from the git history.
 
 ## Communication rules
 

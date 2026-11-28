@@ -151,11 +151,12 @@ It is deliberately **not** on `clipping`, `email`, `transcript` or `meeting`. On
 
 The point is not bookkeeping, it is the question you can ask six months later: *what in my distilled knowledge did I not write myself?* A second brain whose owner can no longer tell their own thinking from generated text has lost the thing that made it worth keeping.
 
-Three rules follow from it:
+Four rules follow from it:
 
 1. **Mark it.** A note drafted or rewritten by an agent carries `written_by: agent`. Approving a draft does not change that value; approval is a review, not authorship.
-2. **Quarantine it.** `inbox/` is where generated material lands. A note carrying `written_by: agent` is never promoted straight into `knowledge/`; it goes through `/distill`, whose human gate is the review.
-3. **Split the labour.** The agent files, tags, repairs links, and formats. Every judgement call stays with the owner.
+2. **Quarantine it.** `inbox/` is where generated material lands. A note carrying `written_by: agent` is never moved straight into `knowledge/`, it goes through `/to-knowledge`, which may publish with or without the owner's approval (see `.claude/rules/knowledge.md`).
+3. **Track the read.** `owner_reviewed: YYYY-MM-DD`, set by `/mark-read`, records that the owner read the note. It is not authorship: the note keeps `written_by: agent`. An agent-written note without `owner_reviewed` is unread, and the weekly review surfaces it.
+4. **Split the labour.** The agent files, tags, repairs links, distills and formats. The owner reads, corrects through `/mark-read`, and keeps every judgement call.
 
 ## Mandatory symmetric pairs
 
@@ -172,7 +173,7 @@ Check via `python3 basic-memory/scripts/check_symmetric_relations.py --check`.
 
 ## Maintenance scripts
 
-In `basic-memory/scripts/` (24 files, 20 scripts and the 4 modules they share):
+In `basic-memory/scripts/` (26 files, 22 scripts and the 4 modules they share):
 
 - `frontmatter.py`, not a pass: the one frontmatter reader and writer, imported by every script that reads or rewrites a frontmatter, so the grammar Basic Memory writes (column-0 lists, values folded at 80 columns) is implemented once
 - `corpus.py`, not a pass: the shared definition of what counts as a note, and `iter_corpus_notes`, the one walk every pass uses
@@ -192,6 +193,8 @@ In `basic-memory/scripts/` (24 files, 20 scripts and the 4 modules they share):
 - `generate_indexes.py`, regenerates the `*-static.md` indexes in `atlas/maps/`
 - `align_entity_titles.py`, sets the `title:` of entity notes to their identity field, dry-run by default
 - `add_title_aliases.py`, copies a cited note's `title:` into its `aliases:`, also run by the `.claude/hooks/title_aliases.py` hook. Its read-only `--check` flag exits with code 1 when an alias is missing, and is what `.githooks/pre-commit` runs
+- `log_event.py`, appends one line to the operations log `log/YYYY-MM.md`, called by every skill that writes (see `AGENTS.md`, Logging writes)
+- `backfill_log.py`, rebuilds the operations log from the git history, one line per commit, dry-run by default, `--apply` to write, `--since` to start at a date
 - `check_harness_compat.py`, read-only, verifies the workspace works in every agent harness: the skills against the Agent Skills spec, the `.agents/skills` and `.kiro/skills` links, no `CLAUDE.md` anywhere in the tree, `AGENTS.md` under 32 KiB, no tool name that exists in a single harness, and the hook configs being valid
 - `check_unresolved_relations.py`, reports the wiki-links that resolve to nothing in the Basic Memory index
 - `check_consistency.py`, validates skill frontmatter templates against the schemas, flags properties a Bases view reads but no schema declares, and reports dead wiki-links

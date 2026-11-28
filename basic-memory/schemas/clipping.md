@@ -58,7 +58,7 @@ A clipping tied to no project is still not filed at a zone root: put it in a wat
 
 - `research` is what you produce: sourced, structured, argued. `clipping` is what you captured: someone else's page, kept close to verbatim.
 - A `note` with `note_type: reading` is your reading note about a source. A `clipping` is the source. The two coexist: the clipping holds the material, the note holds your thinking.
-- Once several clippings on one subject start saying the same thing, that is the signal to `/distill` them into `knowledge/`.
+- Once several clippings on one subject start saying the same thing, that is the signal to `/to-knowledge` them into `knowledge/`.
 
 ## Dates, and which is which
 

@@ -45,6 +45,12 @@ These become the fallback when an entity has no specific preferences in its own 
 
 Store `{comm_defaults}`.
 
+### 3b. Reading profile (skip in quick mode)
+
+Knowledge in this workspace is written mostly by agents, and it is worth something only once the owner reads it. The reading profile decides how notes are shown to them: formats, length, level, examples, ending, medium, digest rhythm. It is what makes distilled knowledge worth reading, so run the whole interview of `.claude/skills/references/reading-profile.md`, its 4 rounds and its 2 open questions, then its preview. Never shorten it to save time.
+
+Store `{reading_profile}`. If the owner postpones, store `null` and say they can run `/to-reading --setup` later. In quick mode, skip this section and store `null`.
+
 ### 4. Offer categories (skip for the personal profile)
 
 > "How would you categorize what you sell or deliver? A few words each, for example: consulting, development, hosting, training."
@@ -53,7 +59,7 @@ These become the `service_type` enum in `basic-memory/schemas/service.md` and se
 
 ### 5. Recap checkpoint
 
-Show everything collected so far ({charter} summary if present, {profile}, {zones}, identity, language, communication defaults, service types) in one compact table and confirm. This is the last stop before writing to disk.
+Show everything collected so far ({charter} summary if present, {profile}, {zones}, identity, language, communication defaults, reading profile, service types) in one compact table and confirm. This is the last stop before writing to disk.
 
 **If the owner does not respond** (away from keyboard, timed-out question): write all collected answers to `.sb-init-answers.json` at the workspace root, announce it in one line, and STOP. Never proceed to step-04 on an unanswered gate.
 

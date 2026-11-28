@@ -44,6 +44,7 @@ IGNORED_PATH_PREFIXES = (
     "basic-memory/scripts/",
     "basic-memory/schemas/",
     "docs/",
+    "log/",
 )
 
 # Instruction files: structural at the workspace root, ordinary notes below it.

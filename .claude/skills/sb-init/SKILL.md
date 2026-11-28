@@ -7,6 +7,8 @@ description: Initialize and configure this second brain workspace. Interviews th
 Turn the freshly cloned boilerplate into a personalized, working second brain in one guided session. The outcome is a workspace where the owner knows exactly what to capture, the agent knows exactly who it works for, and the first real note can be filed immediately.
 </objective>
 
+After the last write of a run, add one line to the operations log with `--skill sb-init`, see `AGENTS.md`, Logging writes. Log one line at the end of the run, listing the files written.
+
 <quick_start>
 
 ```

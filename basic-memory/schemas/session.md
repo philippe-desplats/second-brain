@@ -42,7 +42,7 @@ settings:
 
 End-of-session memory. Records what a working session actually produced, what is left, and what would block the next one, so the following session starts from a point of resumption instead of a search.
 
-Written by `/close-session` at the end of a session, or by hand. Usable in every workspace zone.
+Written by `/wrap-up` at the end of a session, or by hand. Usable in every workspace zone.
 
 ## Typical location
 

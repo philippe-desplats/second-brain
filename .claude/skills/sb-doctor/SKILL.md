@@ -100,8 +100,9 @@ Fix: `/capture -i`.
 
 - `.sb-config.json` exists and parses (`python3 -c "import json; json.load(open('.sb-config.json'))"`).
 - `initialized` is `true` (if false, the workspace never ran `/sb-init`: that is the fix).
-- Its values match the profile block of the root `AGENTS.md`, the lines between `<!-- sb-init:profile -->` and `<!-- /sb-init:profile -->` (owner, profile, working language, Basic Memory project); a divergence means one was edited by hand.
+- Its values match the profile block of the root `AGENTS.md`, the lines between `<!-- sb-init:profile -->` and `<!-- /sb-init:profile -->` (owner, profile, working language, Basic Memory project, reading profile). A divergence means one was edited by hand.
 - If `harnesses` is present, it is an array of strings, or `null` until `/sb-init` has asked. Absent is fine on a workspace initialized before 0.8.0, report it as INFO and point at `/sb-init -r`.
+- `reading_profile` is an object or `null`. `null` or absent is INFO, with the fix `/to-reading --setup`: unread knowledge is the failure this profile prevents.
 
 Fix: re-run `/sb-init -r` to resync both, or align the drifted field manually.
 
@@ -172,6 +173,17 @@ command -v python3 >/dev/null 2>&1 && python3 --version || echo "python3 missing
 ```
 
 Every maintenance script and the hooks run on `python3`. Without it the hooks fail open, meaning the title alias pass, the pre-commit guard and the compatibility check silently do nothing, and checks 1 to 3, 5bis, 6, 12 and 13 are SKIPPED. Report it first, with the fix: install Python 3.10 or later (`brew install python`, the system package manager, or python.org on Windows).
+
+### 17. Operations log (🟡)
+
+```bash
+ls log/*.md 2>/dev/null | tail -3; du -k log 2>/dev/null | tail -1
+git log -1 --format=%cs; tail -n 1 "log/$(date +%Y-%m).md" 2>/dev/null
+```
+
+- No `log/` folder on a workspace whose `initialized` is `true`: it predates 0.9.0, or its skills do not log. Fix: `python3 -I basic-memory/scripts/backfill_log.py --since {date the owner started using it}`, a dry-run, then `--apply`. Without `--since`, the boilerplate's own development commits come along too.
+- The current month file exists but its last line is more than 7 days older than the last commit: writes are happening without being logged. Report the gap, the fix is the logging line each skill carries (see `AGENTS.md`, Logging writes).
+- A month file over 500 KB: report it as INFO. Agents read the log by date, so size costs disk, not context.
 
 </checks>
 

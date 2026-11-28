@@ -7,6 +7,8 @@ description: Upgrade this second brain to a newer boilerplate release, one relea
 Bring a cloned workspace from its `boilerplate_version` to a newer release without copy-pasting prompts by hand. The skill finds every release between the two, reads the upgrade prompt each one ships in `CHANGELOG.md`, picks the stock or the customized variant, and runs it release by release with the owner approving every write into a data zone. The upgrade prompts stay the single source of truth: this skill orchestrates them and never re-implements what they do.
 </objective>
 
+After the last write of a run, add one line to the operations log with `--skill sb-update`, see `AGENTS.md`, Logging writes. Log one line per release applied, `--action "upgraded to vX.Y.Z"`.
+
 <quick_start>
 
 ```

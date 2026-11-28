@@ -9,6 +9,7 @@ schema:
   checkpoint?(array): string, "status point"
   reminder?(array): string, "memory aid"
   task?(array): string, "task to do"
+  feedback?(array): string, "owner feedback after reading, dated, written by /mark-read"
   client?: ClientContext, "client involved if relevant"
   partner?: PartnerContext, "partner involved if relevant"
   about?: Topic, "topic or project involved"
@@ -54,6 +55,8 @@ settings:
     written_by?(enum):
     - owner
     - agent
+    owner_reviewed?: string, "date the owner read the note, YYYY-MM-DD, set by /mark-read"
+    rating?: integer, "usefulness from 1 to 7, given by the owner through /mark-read"
 ---
 
 # Schema, Note
@@ -112,6 +115,7 @@ Free categories depending on the context. A few useful examples:
 - `[checkpoint]` status point
 - `[reminder]` memory aid
 - `[task]` task to do
+- `[feedback]` the owner's feedback after reading, dated, written by `/mark-read`
 
 ## Typed relations in the frontmatter
 
