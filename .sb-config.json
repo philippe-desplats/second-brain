@@ -1,6 +1,6 @@
 {
   "schema": "sb-config/v1",
-  "boilerplate_version": "0.8.1",
+  "boilerplate_version": "0.9.0",
   "initialized": false,
   "owner": null,
   "organization": null,
@@ -16,5 +16,6 @@
   "basic_memory_project": null,
   "curation_ritual": null,
   "harnesses": null,
+  "reading_profile": null,
   "demo_content": "present"
 }

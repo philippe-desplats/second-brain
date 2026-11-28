@@ -6,6 +6,156 @@ Structural changes to this workspace. Content changes (notes, projects) are trac
 
 ## Unreleased
 
+## 0.9.0
+
+Skills get names that say what they do, knowledge gets a reader, and the workspace keeps a log of what changed. 3 changes, all from the research of 2026-11-28 on how the best known second brains are run.
+
+- **11 skills renamed**, in the style of Matt Pocock's skills: a plain verb, or `to-x` for a conversion. The `sb-` skills keep their names. `.claude/skill-registry.md` keeps a "Former names" table, so an older note that says `/distill` still routes.
+
+| Former name | New name |
+|---|---|
+| `curate` | `review-knowledge` |
+| `distill` | `to-knowledge` |
+| `moc-new` | `to-map` |
+| `archive` | `archive-project` |
+| `ops-resume` | `summarize` |
+| `ops-email` | `write-email` |
+| `ops-meeting-minutes` | `to-minutes` |
+| `ops-proposal` | `write-proposal` |
+| `ops-init-project` | `start-project` |
+| `close-session` | `wrap-up` |
+| `ops-weekly-pulse` | `weekly-review` |
+
+- **Reading profile.** Agents may now publish knowledge without the owner's approval, so that nothing is lost for lack of time. What keeps it worth having is that it gets read. A detailed interview, in `.claude/skills/references/reading-profile.md`, records how the owner reads best: formats, length, opening, level per domain, examples, ending, sources, medium, digest rhythm, and what makes them drop a note. It lands in `.sb-config.json` under `reading_profile` and one line of the `AGENTS.md` profile block. `/sb-init` asks it (step 3), and this release's upgrade prompts ask it too. Notes are still stored in canonical Markdown: the profile only shapes how they are shown.
+- **2 new skills.** `/to-reading` shows a note, a folder, or the week's new knowledge in the reading profile, as Markdown or as an HTML page under `.claude/output/reading/`, and never changes a note. `/mark-read` records that the owner read a note (`owner_reviewed`), takes a correction (applied after approval, kept as a `[feedback]` observation), an optional `rating` from 1 to 7, and format feedback that adjusts the reading profile.
+- **`/weekly-review`** opens a section "What your second brain learned": the knowledge created since the last review, rendered short in the reading profile, and up to 3 unread notes to mark.
+- **Rule change for `knowledge/`.** `.claude/rules/knowledge.md` used to say nothing reaches the zone without a human decision. Now `/to-knowledge` may publish unattended (`-a`), the note keeps `written_by: agent` and has no `owner_reviewed` until read. The `inbox/` quarantine and the passage through `/to-knowledge` are unchanged.
+- **Operations log.** `log/YYYY-MM.md`, one line per write, `- [YYYY-MM-DD HH:MM] {skill} | {action} | {paths}`. Every skill that writes calls `basic-memory/scripts/log_event.py` at the end of its run, and `AGENTS.md` ("Logging writes") asks the same of any write outside a skill. Agents read it by date with `grep`, never whole, so its size costs no context. `basic-memory/scripts/backfill_log.py` rebuilds it from the git history, one line per commit, deterministic and token-free, dry-run by default. `/sb-init` adds `/log/` to the Basic Memory ignore list.
+- **Schema `note`** gains `owner_reviewed`, `rating` and the `[feedback]` observation. `/sb-doctor` gains check 17 (the log) and checks the reading profile in check 8.
+- Not changed: no note in a data zone, no other schema, no hook. The `.base` views and the static indexes are untouched.
+
+### Upgrade prompt, 0.8.1 to 0.9.0
+
+For a workspace on which `/sb-init` never ran and whose infrastructure was never edited. A checkout adds the renamed skill folders but never removes the old ones, so cross this release with this prompt or with `/sb-update`, never with the bare recipe.
+
+```
+You are upgrading this second-brain workspace from boilerplate version 0.8.1 to 0.9.0. Work through the phases in order and stop at every gate. This prompt may run under an older copy of /sb-update, so it carries every rule it needs: follow it as written.
+
+Rules for the whole run:
+- Never delete or edit a note in sources/, knowledge/, atlas/, archives/ or inbox/.
+- If a step's precondition is not met, stop and tell me. Do not improvise around it.
+- Never keep a list of paths in a shell variable: write every path on the command line, so each command runs the same in bash and zsh.
+- Never stage a file with `git add -A` or `git add .` in this run: stage by explicit path.
+- Report what you changed at the end, file by file.
+
+Phase 1, preconditions.
+Run `git status --porcelain`. If it prints anything, stop and ask me to commit or stash first.
+Read `.sb-config.json`. If `boilerplate_version` is not 0.8.1, stop and tell me which version it says. If `initialized` is true, stop: /sb-init personalized some infrastructure files, and the prompt for a customized workspace is the one to use.
+Then run:
+  git remote get-url upstream || git remote add upstream https://github.com/philippe-desplats/second-brain.git
+  git fetch upstream --tags
+  git rev-parse --verify --quiet "v0.8.1^{commit}"
+  git rev-parse --verify --quiet "v0.9.0^{commit}"
+If either tag is missing, stop and tell me. Then run:
+  git diff --stat v0.8.1..HEAD -- .claude basic-memory/schemas basic-memory/scripts templates AGENTS.md README.md GETTING-STARTED.md CONTRIBUTING.md docs archives/README.md inbox/README.md
+If it lists any file, stop: my infrastructure is customized, show me the list and tell me to use the prompt for a customized workspace.
+
+Phase 2, infrastructure and renames.
+Show me `git diff --stat v0.8.1 v0.9.0 -- .claude basic-memory docs AGENTS.md README.md GETTING-STARTED.md CONTRIBUTING.md archives/README.md inbox/README.md` and wait for my approval. Then remove the 11 former skill folders, one command each, only if present:
+  git rm -r --quiet .claude/skills/curate
+  git rm -r --quiet .claude/skills/distill
+  git rm -r --quiet .claude/skills/moc-new
+  git rm -r --quiet .claude/skills/archive
+  git rm -r --quiet .claude/skills/ops-resume
+  git rm -r --quiet .claude/skills/ops-email
+  git rm -r --quiet .claude/skills/ops-meeting-minutes
+  git rm -r --quiet .claude/skills/ops-proposal
+  git rm -r --quiet .claude/skills/ops-init-project
+  git rm -r --quiet .claude/skills/close-session
+  git rm -r --quiet .claude/skills/ops-weekly-pulse
+Then:
+  git checkout v0.9.0 -- .claude basic-memory/schemas basic-memory/scripts docs AGENTS.md README.md GETTING-STARTED.md CONTRIBUTING.md archives/README.md inbox/README.md
+Run `ls .agents/skills/to-knowledge/SKILL.md .agents/skills/to-reading/SKILL.md`. If it fails, the `.agents/skills` link is broken: tell me, and point at docs/harnesses.md for the repair.
+Show me `git diff --cached --stat`. It must list nothing under sources/, knowledge/ or atlas/, and under archives/ and inbox/ only their README.md.
+
+Phase 3, reading profile.
+Tell me in 2 sentences what the reading profile is for: agents may now write knowledge without my approval, and the profile decides how that knowledge is shown to me so that I actually read it. Then ask whether to set it now or leave it to /sb-init. If now, read `.claude/skills/references/reading-profile.md` and run its whole interview, every round, both open questions and the preview, then write `reading_profile` into `.sb-config.json` and the line of the `AGENTS.md` profile block as that file says. If later, add `"reading_profile": null` after `harnesses` in `.sb-config.json` if the key is absent.
+
+Phase 4, close.
+This workspace was never initialized, so its history is the boilerplate's own: there is no log to rebuild, say so in one line.
+Set `boilerplate_version` to "0.9.0" in `.sb-config.json`, adding `"reading_profile": null` after `harnesses` if the key is still absent, changing nothing else. Run:
+  python3 -I -m unittest discover -s basic-memory/scripts -p 'test_*.py'
+  python3 -I basic-memory/scripts/check_consistency.py
+  python3 -I basic-memory/scripts/check_harness_compat.py
+Show me the last lines of each. The test suite must end with OK and the 2 checks must exit 0.
+Run `python3 -I basic-memory/scripts/log_event.py --skill sb-update --action "upgraded to 0.9.0" --path .sb-config.json`.
+Tell me the 11 new skill names, that `/to-reading` and `/mark-read` are new, and that the former names still route through `.claude/skill-registry.md`. Show me `git status --short`.
+```
+
+### Upgrade prompt, 0.8.1 to 0.9.0, for a customized workspace
+
+For a workspace initialized with `/sb-init`, or whose skills, rules, schemas or scripts were edited, which is most of them. It never checks a file out over one you changed: it ports the upstream change into your copy, with your approval.
+
+```
+You are upgrading this second-brain workspace from boilerplate version 0.8.1 to 0.9.0. I may have edited the infrastructure, so never check a file out over one I changed. Work through the phases in order and stop at every gate. This prompt may run under an older copy of /sb-update, so it carries every rule it needs: follow it as written.
+
+Rules for the whole run:
+- Never delete or edit a note in sources/, knowledge/, atlas/, archives/ or inbox/. Those are dated records: a former skill name inside a note stays as written.
+- If a step's precondition is not met, stop and tell me. Do not improvise around it.
+- Never keep a list of paths in a shell variable: write every path on the command line, so each command runs the same in bash and zsh.
+- Never stage a file with `git add -A` or `git add .` in this run: stage by explicit path.
+- Never install, upgrade or reconfigure anything outside this workspace without my explicit approval for that exact command.
+- Report what you changed at the end, file by file.
+
+Phase 1, preconditions.
+Run `git status --porcelain`. If it prints anything, stop and ask me to commit or stash first.
+Read `.sb-config.json`. If `boilerplate_version` is not 0.8.1, stop and tell me which version it says. Then run:
+  git remote get-url upstream || git remote add upstream https://github.com/philippe-desplats/second-brain.git
+  git fetch upstream --tags
+  git rev-parse --verify --quiet "v0.8.1^{commit}"
+  git rev-parse --verify --quiet "v0.9.0^{commit}"
+If either tag is missing, stop and tell me.
+
+Phase 2, the 11 renamed skills.
+The renames are: curate to review-knowledge, distill to to-knowledge, moc-new to to-map, archive to archive-project, ops-resume to summarize, ops-email to write-email, ops-meeting-minutes to to-minutes, ops-proposal to write-proposal, ops-init-project to start-project, close-session to wrap-up, ops-weekly-pulse to weekly-review.
+For each pair, one at a time, with OLD and NEW written out on the command line:
+- If `.claude/skills/OLD` does not exist, say so and go to the next pair.
+- If `.claude/skills/NEW` already exists, stop and show me both: I may have a skill of my own with that name.
+- Run `git diff --quiet v0.8.1 -- .claude/skills/OLD`. If it succeeds, my copy is stock: run `git rm -r --quiet .claude/skills/OLD` then `git checkout v0.9.0 -- .claude/skills/NEW`.
+- If it fails, I edited that skill: run `git mv .claude/skills/OLD .claude/skills/NEW`, show me `git diff v0.8.1:.claude/skills/OLD v0.9.0:.claude/skills/NEW`, which is what upstream changed, and propose those changes on my renamed copy as one diff, keeping my edits. `git diff v0.8.1:.claude/skills/OLD v0.9.0:.claude/skills/NEW | git apply --check --directory=.claude/skills/NEW` tells whether it applies cleanly, in which case the same command without `--check` ports it. The `name:` line of its SKILL.md must become NEW. Apply after my approval.
+Then run `git checkout v0.9.0 -- .claude/skills/to-reading .claude/skills/mark-read .claude/skills/references/reading-profile.md basic-memory/scripts/log_event.py basic-memory/scripts/backfill_log.py basic-memory/scripts/test_log.py`, after checking with `ls` that none of these paths exists in my workspace. If one does, stop and show it to me.
+
+Phase 3, the other infrastructure files.
+Run `git diff --name-only v0.8.1 v0.9.0 -- .claude basic-memory docs AGENTS.md README.md GETTING-STARTED.md CONTRIBUTING.md archives/README.md inbox/README.md templates`, and leave out every path under the 11 former or new skill folders and the files of Phase 2. For each remaining path, one at a time:
+- If it does not exist in my workspace, run `git checkout v0.9.0 -- <path>`.
+- If `git diff --quiet v0.8.1 -- <path>` succeeds, my copy is stock: run `git checkout v0.9.0 -- <path>`.
+- Otherwise show me `git diff v0.8.1 v0.9.0 -- <path>` and propose the same change on my copy, keeping what I wrote. For `AGENTS.md`, the simplest port is to start from `git show v0.9.0:AGENTS.md` and put back my profile block and any section I added: keep my profile block, add the line `- **Reading profile**: not set` before its closing marker, and port the new sections ("Logging writes" and the reading paragraph of "Workspace maintenance"). Apply after my approval.
+Then run `git grep -n -E "(^|[^a-z0-9/])/(curate|distill|archive|moc-new|ops-resume|ops-email|ops-meeting-minutes|ops-proposal|ops-init-project|close-session|ops-weekly-pulse)([^a-z0-9-]|$)|skills/(curate|distill|archive|moc-new|ops-[a-z-]+|close-session)/" -- . ':!CHANGELOG.md' ':!README.md' ':!sources' ':!knowledge' ':!atlas' ':!archives' ':!inbox'`. Every hit is a file of mine, a skill, a rule or a script I wrote, that still calls a former name. Show me each line with the new name, and apply after my approval.
+Read `curation_ritual` in `.sb-config.json` and the `Curation ritual` line of the `AGENTS.md` profile block. If they say `/curate`, propose `/review-knowledge` in both and apply after my approval. If a scheduler (launchd, cron, Task Scheduler) runs `curation_reminder.py`, nothing changes for it: the script keeps its path.
+
+Phase 4, reading profile.
+Tell me in 2 sentences what the reading profile is for: agents may now write knowledge without my approval, and the profile decides how that knowledge is shown to me so that I actually read it. Ask whether to set it now or later with `/to-reading --setup`. If now, read `.claude/skills/references/reading-profile.md` and run its whole interview, every round, both open questions and the preview, then write `reading_profile` into `.sb-config.json` and the line of the `AGENTS.md` profile block as that file says. If later, add `"reading_profile": null` after `harnesses` in `.sb-config.json` if the key is absent.
+
+Phase 5, the operations log.
+Run `ls log 2>/dev/null` and `python3 -I basic-memory/scripts/backfill_log.py --stats`. Tell me:
+- The log can be rebuilt from my git history, one line per commit with its date, subject and paths. This uses a script, not the model: it costs no tokens beyond reading its summary.
+- My history starts with the boilerplate's own development commits. Propose `--since` set to the date I started using this workspace, and offer as a guess the date of the commit that set `"initialized": true`, from `git log --format=%cs -S'"initialized": true' -- .sb-config.json | tail -1`.
+- An optional enriched pass can then rewrite each line with the skill and a plain-language action guessed from the subject and paths. That pass is done by the model: once I give the date, run `python3 -I basic-memory/scripts/backfill_log.py --stats --since <date>`, estimate about 150 tokens per commit from its `commits` count, give me the total, and say it is optional.
+Ask me: rebuild now (with the date I give), rebuild and enrich, or skip. If rebuild, run `python3 -I basic-memory/scripts/backfill_log.py --since <date>`, show me its dry-run, then run it with `--apply` after my approval, with nothing else writing to the workspace meanwhile. If enrich, read the new lines month by month and propose the rewritten lines as one diff per month, keeping each commit hash, and apply after my approval.
+Skip this paragraph if `basic_memory_project` in `.sb-config.json` is null or "not used". Otherwise ask me which folder holds my Basic Memory configuration, proposing `$BASIC_MEMORY_CONFIG_DIR` if set, otherwise `~/.basic-memory`. If `<that folder>/.bmignore` exists and Basic Memory is 1.0 or later, propose adding `/log/`, and say the file is global: it also drops a root `log/` folder of my other projects. Change it only after my approval.
+
+Phase 6, the rule change, verification and close.
+Tell me that `.claude/rules/knowledge.md` changed: `/to-knowledge` may now publish without my approval (`-a`), such notes keep `written_by: agent` without `owner_reviewed`, `/weekly-review` shows me the unread ones, and `/mark-read` records my read and my corrections. If I had edited that rule, Phase 3 already showed me the diff.
+Set `boilerplate_version` to "0.9.0" in `.sb-config.json`, adding `"reading_profile": null` after `harnesses` if the key is still absent, changing nothing else. Run:
+  python3 -I -m unittest discover -s basic-memory/scripts -p 'test_*.py'
+  python3 -I basic-memory/scripts/check_consistency.py
+  python3 -I basic-memory/scripts/check_harness_compat.py
+  python3 -I basic-memory/scripts/add_title_aliases.py --check
+Show me the last lines of each. The test suite must end with OK and the 3 other commands must exit 0. Lines starting with `warning:` do not fail the check, show them to me.
+Run `python3 -I basic-memory/scripts/log_event.py --skill sb-update --action "upgraded to 0.9.0" --path .sb-config.json`.
+Tell me the 11 new skill names, that `/to-reading` and `/mark-read` are new, and that the former names still route through `.claude/skill-registry.md`. Show me `git status --short`.
+```
+
 ## 0.8.1
 
 Claude Cowork is no longer a supported harness. A real session tested on 2026-11-28, with this workspace's folder selected, loaded neither the root `AGENTS.md` nor an entity `AGENTS.md`, and its documentation describes standing instructions set in a Cowork project, outside the workspace, rather than any instruction file. A root `CLAUDE.md` is not a way around it: Claude Code skips every folder's `AGENTS.md` below a `CLAUDE.md`, as 0.8.0 measured.
