@@ -6,6 +6,43 @@ Structural changes to this workspace. Content changes (notes, projects) are trac
 
 ## Unreleased
 
+## 0.8.1
+
+Claude Cowork is no longer a supported harness. A real session tested on 2026-11-28, with this workspace's folder selected, loaded neither the root `AGENTS.md` nor an entity `AGENTS.md`, and its documentation describes standing instructions set in a Cowork project, outside the workspace, rather than any instruction file. A root `CLAUDE.md` is not a way around it: Claude Code skips every folder's `AGENTS.md` below a `CLAUDE.md`, as 0.8.0 measured.
+
+- `README.md` drops Cowork from its tagline, its quick start, "Run it your way", the requirements and the acknowledgements. `docs/harnesses.md` drops its row, and `CONTRIBUTING.md` no longer lists it among the harnesses a bug report names.
+- Not changed: no skill, rule, schema, script, template, hook or note. A workspace already in use under Cowork keeps working the way it did in 0.8.0, with `AGENTS.md` read on request, but nothing here is tested against it any more.
+
+### Upgrade prompt, 0.8.0 to 0.8.1
+
+```
+You are upgrading this second-brain workspace from boilerplate version 0.8.0 to 0.8.1. This release changes documentation only. Stop at every gate.
+
+Run `git status --porcelain`, and stop if it prints anything. Read `.sb-config.json`, and stop if `boilerplate_version` is not 0.8.0. Then run:
+  git remote get-url upstream || git remote add upstream https://github.com/philippe-desplats/second-brain.git
+  git fetch upstream --tags
+  git rev-parse --verify --quiet "v0.8.0^{commit}"
+  git rev-parse --verify --quiet "v0.8.1^{commit}"
+If either tag is missing, stop and tell me.
+For each of `docs/harnesses.md`, `README.md` and `CONTRIBUTING.md`, one at a time: run `git diff --quiet v0.8.0 -- <path>`. If it succeeds, run `git checkout v0.8.1 -- <path>`. If it fails, my copy differs from v0.8.0: show me `git diff v0.8.0 v0.8.1 -- <path>` and ask whether to apply those lines to my copy.
+Set `boilerplate_version` to "0.8.1" in `.sb-config.json`, changing nothing else in the file, and show me `git status --short`.
+```
+
+### Upgrade prompt, 0.8.0 to 0.8.1, for a customized workspace
+
+```
+You are upgrading this second-brain workspace from boilerplate version 0.8.0 to 0.8.1. This release changes documentation only, and I may have edited these files, so never check one out over mine.
+
+Run `git status --porcelain`, and stop if it prints anything. Read `.sb-config.json`, and stop if `boilerplate_version` is not 0.8.0. Then run:
+  git remote get-url upstream || git remote add upstream https://github.com/philippe-desplats/second-brain.git
+  git fetch upstream --tags
+  git rev-parse --verify --quiet "v0.8.0^{commit}"
+  git rev-parse --verify --quiet "v0.8.1^{commit}"
+If either tag is missing, stop and tell me.
+The intent: Claude Cowork is no longer a supported harness, because a tested session loaded no `AGENTS.md`. Show me `git diff v0.8.0 v0.8.1 -- docs/harnesses.md README.md CONTRIBUTING.md`, then propose the same removals in my copies as one diff, keeping everything else I wrote, and apply it after my approval. Skip it, with one line saying why, if I use Cowork on purpose and want to keep it documented.
+Set `boilerplate_version` to "0.8.1" in `.sb-config.json`, changing nothing else in the file, and show me `git status --short`.
+```
+
 ## 0.8.0
 
 The workspace now runs the same way in every popular agent harness, not only in Claude Code. One instruction file, `AGENTS.md`, replaces `CLAUDE.md` everywhere, the skills pass the official Agent Skills validator and are exposed where every harness looks, and a new script checks that wiring instead of a README asserting it. This release renames files in your data zones: every entity context `CLAUDE.md` becomes `AGENTS.md`.
