@@ -1,6 +1,6 @@
 {
   "schema": "sb-config/v1",
-  "boilerplate_version": "0.9.0",
+  "boilerplate_version": "0.10.0",
   "initialized": false,
   "owner": null,
   "organization": null,
@@ -17,5 +17,6 @@
   "curation_ritual": null,
   "harnesses": null,
   "reading_profile": null,
+  "focus_limit": 5,
   "demo_content": "present"
 }

@@ -6,6 +6,126 @@ Structural changes to this workspace. Content changes (notes, projects) are trac
 
 ## Unreleased
 
+## 0.10.0
+
+The rest of the research of 2026-11-28, in one release: a weekly review that runs itself, a CRM for freelancers, a closing ritual for projects and decisions, and the owner's open questions watched. No new ritual: everything lands in `/weekly-review`, in an existing skill, or in a new morning briefing.
+
+- **`/weekly-review` in 3 phases**, after David Allen. Get Clear (inbox, clippings without a takeaway), Get Current (activity, what others owe you, projects by intensity, people to get back to, decisions due, finished projects without a post-mortem), Get Creative (what the second brain learned, the someday reserve, favorite problems, recall questions). At most 4 questions, a 15 to 30 minute budget, `-q` for the short version, `--year YYYY` for an annual review in 3 questions. It also reads the open session notes, which it never did before. `/weekly-review` becomes the weekly ritual, `/review-knowledge -w 30` the monthly one.
+- **New skill `/today`**: a morning briefing written into the day's journal entry, from what the workspace already knows. 19 skills.
+- **Waiting and reserve:** `/wrap-up` writes `[waiting] [[Person]] what, asked YYYY-MM-DD` and `[someday]` items, the session schema declares them, and the review lists them.
+- **CRM:** The `person` schema gains `last_contact`, `last_contact_source` (`email`, `meeting`, `manual`) and `cadence` in weeks. `basic-memory/scripts/update_last_contact.py` computes the date from the emails and meetings filed, never moves it backwards and never overrides a newer manual date, `--due` lists who is overdue. New view `atlas/maps/people-to-contact.base`. `/write-email` and `/to-minutes` prepare from the person's last exchanges.
+- **Project intensity:** `project-brief` gains `intensity` (`focus`, `ongoing`, `simmering`, `sleeping`) and the `cancelled` status that `/archive-project` already expected. `/start-project` sets `focus`, the review proposes a demotion above `focus_limit` (`.sb-config.json`, 5), `/review-knowledge` never proposes archiving a `focus` or `ongoing` project.
+- **Post-mortems and decisions:** `/archive-project` offers a short post-mortem before the move (`note_type: retrospective`, the lesson in the owner's words), and its lessons are the first distillation candidates. Decision notes gain `expected_outcome` and `review_on`, and the review lists those due.
+- **Favorite problems:** `sources/internal/favorite-problems.md` (`[problem] slug: question`), asked by `/sb-init`, now the third file allowed at the root of `sources/internal/`. `/capture` tags matching notes `problem/{slug}`, `curation_reminder.py --problems` leaves a monthly note, and the librarian runs the watch, at most 1 note per problem and per month.
+- **Knowledge:** `/review-knowledge` gains a semantic lint of `knowledge/` (`-only lint`, by default at `-w 30`, report only) and a random revisit (`-revisit 10`, `basic-memory/scripts/random_revisit.py`). Relations in `knowledge/` carry their reason in parentheses, and `check_consistency.py` warns when one does not. The `note` schema gains `confidence`, `reusable`, the owner's `[prompt]` recall questions and `note_type` values `til` and `retrospective`. `clipping` gains `rating`.
+- **File good answers back:** `AGENTS.md` asks agents to offer to save an answer drawn from 3 notes or more into `inbox/`.
+- **Reusable packets:** `deliverable` and `note` gain `reusable`. `/write-proposal` offers the reusable parts of `knowledge/business/` first, and never copies another client's material.
+- **README** gains "Three layers of context", the CRM and the weekly review. `curation_reminder.py` now points to `/weekly-review`.
+- **Behaviours to know:**
+  - `/weekly-review` deletes inbox items only when you tick them (a tracked file goes through `git rm`, an untracked one is moved to `archives/inbox/`). Ryder Carroll's stricter rule, keep only with a written reason, is deliberately softened. It refreshes `last_contact` itself at the start of Get Current, and can set a project's `intensity` after your approval.
+  - `/review-knowledge` logs every run. `-revisit` asks one question per drawn note, proposes at most 3 links, and only targets notes under `knowledge/` and `atlas/topics/`. It is refused with `-r` or `-a`, and `random_revisit.py` leaves out every `README.md`.
+  - `/archive-project --post-mortem-only` writes the post-mortem of a finished project without archiving it.
+  - `/mark-read` gains `-c`, `-q`, `--reusable` and `--outcome`, and works on clippings (`-r`) and on deliverables (`--reusable`).
+  - Decision notes gain an `outcome` field, written by `/mark-read --outcome`. A decision is due when `review_on` has passed and `outcome` is empty.
+  - The frontmatter rule "owner sections in an agent note" keeps what you wrote out of an agent's rewrites.
+  - The digest follows the reading profile rhythm: daily in `/today`, weekly in `/weekly-review`, monthly in the monthly curation.
+  - `-n` never publishes third-party names.
+  - `allowed-tools` no longer lists Claude-only tools in 4 skills.
+- Not changed: every new field is optional, no note becomes invalid. The `.base` views other than the 2 listed are untouched.
+
+### Upgrade prompt, 0.9.0 to 0.10.0
+
+For a workspace on which `/sb-init` never ran and whose infrastructure was never edited.
+
+```
+You are upgrading this second-brain workspace from boilerplate version 0.9.0 to 0.10.0. Work through the phases in order and stop at every gate. This prompt may run under an older copy of /sb-update, so it carries every rule it needs: follow it as written.
+
+Rules for the whole run:
+- Never delete or edit a note in sources/, knowledge/, atlas/, inbox/ or archives/, except the demo note, the 2 view files and `inbox/README.md`, which this prompt names.
+- If a step's precondition is not met, stop and tell me. Do not improvise around it.
+- Never keep a list of paths in a shell variable: write every path on the command line, so each command runs the same in bash and zsh.
+- Never stage a file with `git add -A` or `git add .` in this run: stage by explicit path.
+- Report what you changed at the end, file by file.
+
+Phase 1, preconditions.
+Run `git status --porcelain`. If it prints anything, stop and ask me to commit or stash first.
+Read `.sb-config.json`. If `boilerplate_version` is not 0.9.0, stop and tell me which version it says. If `initialized` is true, stop: the prompt for a customized workspace is the one to use.
+Then run:
+  git remote get-url upstream || git remote add upstream https://github.com/philippe-desplats/second-brain.git
+  git fetch upstream --tags
+  git rev-parse --verify --quiet "v0.9.0^{commit}"
+  git rev-parse --verify --quiet "v0.10.0^{commit}"
+If either tag is missing, stop and tell me. Then run:
+  git diff --stat v0.9.0..HEAD -- .claude basic-memory/schemas basic-memory/scripts AGENTS.md README.md GETTING-STARTED.md docs .gitignore inbox/README.md atlas/maps/projects-active.base
+If it lists any file, stop: my infrastructure is customized, show me the list and tell me to use the prompt for a customized workspace.
+
+Phase 2, infrastructure.
+Show me `git diff --stat v0.9.0 v0.10.0 -- .claude basic-memory AGENTS.md README.md GETTING-STARTED.md docs .gitignore inbox/README.md atlas/maps` and wait for my approval. Then:
+  git checkout v0.10.0 -- .claude basic-memory/schemas basic-memory/scripts AGENTS.md README.md GETTING-STARTED.md docs .gitignore inbox/README.md atlas/maps/projects-active.base atlas/maps/people-to-contact.base
+The demo note `knowledge/ops/playbook-client-onboarding.md` now carries the reason of each relation. Run `git diff --quiet v0.9.0 -- knowledge/ops/playbook-client-onboarding.md`. If it succeeds, the note is still the demo: run `git checkout v0.10.0 -- knowledge/ops/playbook-client-onboarding.md`. Otherwise leave it.
+Show me `git diff --cached --stat`. It must list nothing under sources/ or archives/, under knowledge/ only the demo note, under atlas/ only the 2 view files, and under inbox/ only its README.md.
+
+Phase 3, close.
+Add `"focus_limit": 5` after `reading_profile` in `.sb-config.json` if absent, set `boilerplate_version` to "0.10.0", changing nothing else. Run:
+  python3 -I -m unittest discover -s basic-memory/scripts -p 'test_*.py'
+  python3 -I basic-memory/scripts/check_consistency.py
+  python3 -I basic-memory/scripts/check_harness_compat.py
+Show me the last lines of each, an empty output with exit code 0 being a pass for `check_harness_compat.py`. The test suite must end with OK and the 2 checks must exit 0, warnings included.
+Run `python3 -I basic-memory/scripts/log_event.py --skill sb-update --action "upgraded to 0.10.0" --path .sb-config.json`.
+Tell me that the weekly ritual is now `/weekly-review`, that `/today` is new, and that `/sb-init` will ask my favorite problems. Show me `git status --short`. Unless `/sb-update` runs this prompt, which commits on its own, propose the explicit `git add <path>` list and a commit message, and commit only after my approval.
+```
+
+### Upgrade prompt, 0.9.0 to 0.10.0, for a customized workspace
+
+For a workspace initialized with `/sb-init`, or whose infrastructure was edited. It never checks a file out over one you changed, and it offers, one by one, to switch on what this release adds.
+
+```
+You are upgrading this second-brain workspace from boilerplate version 0.9.0 to 0.10.0. I may have edited the infrastructure, so never check a file out over one I changed. Work through the phases in order and stop at every gate. This prompt may run under an older copy of /sb-update, so it carries every rule it needs: follow it as written.
+
+Rules for the whole run:
+- Never delete a note. Edit a note in sources/, knowledge/, atlas/ or archives/ only where a phase below says so, and only after my approval of the exact change.
+- If a step's precondition is not met, stop and tell me. Do not improvise around it.
+- Never keep a list of paths in a shell variable: write every path on the command line, so each command runs the same in bash and zsh.
+- Never stage a file with `git add -A` or `git add .` in this run: stage by explicit path.
+- Never install, upgrade or reconfigure anything outside this workspace without my explicit approval for that exact command.
+- Report what you changed at the end, file by file.
+
+Phase 1, preconditions.
+Run `git status --porcelain`. If it prints anything, stop and ask me to commit or stash first.
+Read `.sb-config.json`. If `boilerplate_version` is not 0.9.0, stop and tell me which version it says. Then run:
+  git remote get-url upstream || git remote add upstream https://github.com/philippe-desplats/second-brain.git
+  git fetch upstream --tags
+  git rev-parse --verify --quiet "v0.9.0^{commit}"
+  git rev-parse --verify --quiet "v0.10.0^{commit}"
+If either tag is missing, stop and tell me.
+
+Phase 2, infrastructure files.
+Run `git diff --name-only v0.9.0 v0.10.0 -- .claude basic-memory AGENTS.md README.md GETTING-STARTED.md docs .gitignore inbox/README.md atlas/maps/projects-active.base atlas/maps/people-to-contact.base`. For each path, one at a time:
+- If it does not exist in my workspace, run `git checkout v0.10.0 -- <path>`.
+- If `git diff --quiet v0.9.0 -- <path>` succeeds, my copy is stock: run `git checkout v0.10.0 -- <path>`.
+- Otherwise show me `git diff v0.9.0 v0.10.0 -- <path>` and propose the same change on my copy, keeping what I wrote. `git diff v0.9.0 v0.10.0 -- <path> | git apply --check` tells whether it applies cleanly, in which case the same command without `--check` ports it. If it does not apply cleanly, make the same edit by hand on my copy (for `.gitignore`, append the upstream lines I lack) and show me the result before writing it. For `AGENTS.md`, keep my profile block and port the new paragraphs: "File good answers back" at the end of "Context lookup", the three zone-level files of `sources/internal/`, and the weekly ritual paragraph of "Workspace maintenance". Apply after my approval.
+Show me `git diff --stat` and `git status --short`. Under atlas/ only the 2 view files may appear.
+
+Phase 3, switch on what this release adds. Ask me before each item, and skip it when I say no.
+1. Contact dates. Run `python3 -I basic-memory/scripts/update_last_contact.py` and show me its dry-run. It writes `last_contact` and `last_contact_source` on my person notes, from the emails and meetings I filed. Run it with `--apply` after my approval. Tell me that a date I set by hand with `last_contact_source: manual` always wins over an older computed one, that the script ignores drafts, cancelled emails, scheduled meetings, future dates and the inbox, and that `/weekly-review` refreshes it every week.
+2. Cadence. List my person notes with their `last_contact`, and ask me which people I want to keep in touch with and how often, in weeks. Write `cadence: <weeks>` on those notes only, after my approval of the list, unquoted, on the line after `last_contact_source:` (or last in the frontmatter when that field is absent).
+3. Project intensity. List my project briefs with `status: active`, propose an `intensity` for each (`focus` for activity in the last 2 weeks, judged from the dates of the notes in the project folder and of the emails and meetings whose `about:` names the project, `ongoing` for recurring work, `simmering` or `sleeping` otherwise), and write the ones I approve, unquoted, on the line after `status:`.
+4. Favorite problems. Ask me: "Which open questions keep coming back in your work, between 3 and 12, in your own words?" If I answer, show me `sources/internal/favorite-problems.md` following `.claude/skills/sb-init/steps/step-04-personalize.md`, section 2, and write it after my approval, never suggesting a question myself. If a scheduler already runs `curation_reminder.py` weekly, offer a second monthly job with `--problems`, following `.claude/skills/sb-init/steps/step-06-launch.md`, and set it up only after my approval of the exact command.
+5. The weekly ritual. If `curation_ritual` in `.sb-config.json` or the `Curation ritual` line of the `AGENTS.md` profile block names `/review-knowledge -w 7`, propose to set both to exactly `{day}, /weekly-review`, keeping my day, and tell me that `/review-knowledge -w 30` is now the monthly curation, without writing that part in either place. If the `AGENTS.md` line is absent while `curation_ritual` is set, add `- **Curation ritual**: {day}, /weekly-review` after the Basic Memory project line.
+6. Relation reasons. Run `python3 -I basic-memory/scripts/check_consistency.py --only relations`. Each warning is a relation in knowledge/ without its reason. Tell me it is a warning, never a failure, and offer to propose a reason for each, note by note, in one diff per note that I approve or skip.
+7. Home note. Show me the line upstream added to atlas/home.md for people-to-contact.base and add it to my copy after my approval.
+
+Phase 4, verification and close.
+Add `"focus_limit": 5` after `reading_profile` in `.sb-config.json` if absent, set `boilerplate_version` to "0.10.0", changing nothing else. Run:
+  python3 -I -m unittest discover -s basic-memory/scripts -p 'test_*.py'
+  python3 -I basic-memory/scripts/check_consistency.py
+  python3 -I basic-memory/scripts/check_harness_compat.py
+  python3 -I basic-memory/scripts/add_title_aliases.py --check
+Show me the last lines of each, an empty output with exit code 0 being a pass for `check_harness_compat.py`. The test suite must end with OK and the 3 other commands must exit 0. Lines starting with `warning:` do not fail the check, show them to me.
+Run `python3 -I basic-memory/scripts/log_event.py --skill sb-update --action "upgraded to 0.10.0" --path .sb-config.json`.
+Tell me that `/weekly-review` is the weekly ritual now, that `/today` is new, and what each item of Phase 3 changed. Show me `git status --short`. Unless `/sb-update` runs this prompt, which commits on its own, propose the explicit `git add <path>` list of everything this run changed or created, a commit message, and commit only after my approval.
+```
+
 ## 0.9.0
 
 Skills get names that say what they do, knowledge gets a reader, and the workspace keeps a log of what changed. 3 changes, all from the research of 2026-11-28 on how the best known second brains are run.
@@ -26,11 +146,11 @@ Skills get names that say what they do, knowledge gets a reader, and the workspa
 | `close-session` | `wrap-up` |
 | `ops-weekly-pulse` | `weekly-review` |
 
-- **Reading profile.** Agents may now publish knowledge without the owner's approval, so that nothing is lost for lack of time. What keeps it worth having is that it gets read. A detailed interview, in `.claude/skills/references/reading-profile.md`, records how the owner reads best: formats, length, opening, level per domain, examples, ending, sources, medium, digest rhythm, and what makes them drop a note. It lands in `.sb-config.json` under `reading_profile` and one line of the `AGENTS.md` profile block. `/sb-init` asks it (step 3), and this release's upgrade prompts ask it too. Notes are still stored in canonical Markdown: the profile only shapes how they are shown.
-- **2 new skills.** `/to-reading` shows a note, a folder, or the week's new knowledge in the reading profile, as Markdown or as an HTML page under `.claude/output/reading/`, and never changes a note. `/mark-read` records that the owner read a note (`owner_reviewed`), takes a correction (applied after approval, kept as a `[feedback]` observation), an optional `rating` from 1 to 7, and format feedback that adjusts the reading profile.
+- **Reading profile:** Agents may now publish knowledge without the owner's approval, so that nothing is lost for lack of time. What keeps it worth having is that it gets read. A detailed interview, in `.claude/skills/references/reading-profile.md`, records how the owner reads best: formats, length, opening, level per domain, examples, ending, sources, medium, digest rhythm, and what makes them drop a note. It lands in `.sb-config.json` under `reading_profile` and one line of the `AGENTS.md` profile block. `/sb-init` asks it (step 3), and this release's upgrade prompts ask it too. Notes are still stored in canonical Markdown: the profile only shapes how they are shown.
+- **2 new skills:** `/to-reading` shows a note, a folder, or the week's new knowledge in the reading profile, as Markdown or as an HTML page under `.claude/output/reading/`, and never changes a note. `/mark-read` records that the owner read a note (`owner_reviewed`), takes a correction (applied after approval, kept as a `[feedback]` observation), an optional `rating` from 1 to 7, and format feedback that adjusts the reading profile.
 - **`/weekly-review`** opens a section "What your second brain learned": the knowledge created since the last review, rendered short in the reading profile, and up to 3 unread notes to mark.
-- **Rule change for `knowledge/`.** `.claude/rules/knowledge.md` used to say nothing reaches the zone without a human decision. Now `/to-knowledge` may publish unattended (`-a`), the note keeps `written_by: agent` and has no `owner_reviewed` until read. The `inbox/` quarantine and the passage through `/to-knowledge` are unchanged.
-- **Operations log.** `log/YYYY-MM.md`, one line per write, `- [YYYY-MM-DD HH:MM] {skill} | {action} | {paths}`. Every skill that writes calls `basic-memory/scripts/log_event.py` at the end of its run, and `AGENTS.md` ("Logging writes") asks the same of any write outside a skill. Agents read it by date with `grep`, never whole, so its size costs no context. `basic-memory/scripts/backfill_log.py` rebuilds it from the git history, one line per commit, deterministic and token-free, dry-run by default. `/sb-init` adds `/log/` to the Basic Memory ignore list.
+- **Rule change for `knowledge/`:** `.claude/rules/knowledge.md` used to say nothing reaches the zone without a human decision. Now `/to-knowledge` may publish unattended (`-a`), the note keeps `written_by: agent` and has no `owner_reviewed` until read. The `inbox/` quarantine and the passage through `/to-knowledge` are unchanged.
+- **Operations log:** `log/YYYY-MM.md`, one line per write, `- [YYYY-MM-DD HH:MM] {skill} | {action} | {paths}`. Every skill that writes calls `basic-memory/scripts/log_event.py` at the end of its run, and `AGENTS.md` ("Logging writes") asks the same of any write outside a skill. Agents read it by date with `grep`, never whole, so its size costs no context. `basic-memory/scripts/backfill_log.py` rebuilds it from the git history, one line per commit, deterministic and token-free, dry-run by default. `/sb-init` adds `/log/` to the Basic Memory ignore list.
 - **Schema `note`** gains `owner_reviewed`, `rating` and the `[feedback]` observation. `/sb-doctor` gains check 17 (the log) and checks the reading profile in check 8.
 - Not changed: no note in a data zone, no other schema, no hook. The `.base` views and the static indexes are untouched.
 
