@@ -4,7 +4,7 @@ Thanks for taking the time to contribute. This document explains how to report i
 
 ## Reporting bugs and requesting features
 
-Open a [GitHub issue](https://github.com/philippe-desplats/second-brain/issues). For a bug, include which agent harness and version you use (Claude Code, Codex, Gemini CLI, Copilot, Cursor, Cowork or another, see `docs/harnesses.md`), whether the entity `AGENTS.md` loaded in your session, the skill or script involved, what you asked, and what you expected versus what happened. Excerpts of the skill's output help a lot; strip any personal or client data from them first.
+Open a [GitHub issue](https://github.com/philippe-desplats/second-brain/issues). For a bug, include which agent harness and version you use (Claude Code, Codex, Gemini CLI, Copilot, Cursor or another, see `docs/harnesses.md`), whether the entity `AGENTS.md` loaded in your session, the skill or script involved, what you asked, and what you expected versus what happened. Excerpts of the skill's output help a lot; strip any personal or client data from them first.
 
 ## Proposing a change
 

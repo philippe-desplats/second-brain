@@ -4,7 +4,7 @@
 
 **A ready-to-use second brain for entrepreneurs, operated by the AI agent you already use.**
 
-Clone it, answer a fifteen-minute interview, and get a personalized knowledge workspace: plain markdown under git, typed frontmatter, and an assistant that files, distills, and retrieves everything about your work. Runs in Claude Code, Claude Cowork, Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode and the other harnesses that read `AGENTS.md`.
+Clone it, answer a fifteen-minute interview, and get a personalized knowledge workspace: plain markdown under git, typed frontmatter, and an assistant that files, distills, and retrieves everything about your work. Runs in Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode and the other harnesses that read `AGENTS.md`.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Runs in any AGENTS.md harness](https://img.shields.io/badge/runs%20in-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Gemini%20%C2%B7%20Copilot%20%C2%B7%20Cursor-D97757)](docs/harnesses.md)
@@ -21,7 +21,7 @@ Where a note-taking app stops at storage, this workspace keeps going: every arti
 
 The trigger is always the same story: a commitment made in a meeting that nobody wrote down, a brief buried three email threads deep, a client call that starts with five minutes of "where did we leave off". The notes exist, but they live in a doc here and an inbox there, and nothing connects them.
 
-A second brain only works if filing is effortless and retrieval is instant. This one is built agent-first: strict path conventions, typed YAML frontmatter, and generated indexes make the whole workspace navigable by an agent, whether you run [Claude Code](https://claude.com/claude-code), [Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), Codex, Gemini CLI or any other harness in [docs/harnesses.md](docs/harnesses.md). You paste an email or dump your meeting notes; the agent identifies what it is, files it at the right path with the right name and the right schema, and pulls the full context back before your next call.
+A second brain only works if filing is effortless and retrieval is instant. This one is built agent-first: strict path conventions, typed YAML frontmatter, and generated indexes make the whole workspace navigable by an agent, whether you run [Claude Code](https://claude.com/claude-code), Codex, Gemini CLI or any other harness in [docs/harnesses.md](docs/harnesses.md). You paste an email or dump your meeting notes; the agent identifies what it is, files it at the right path with the right name and the right schema, and pulls the full context back before your next call.
 
 Methodologies like PARA or Zettelkasten rely on your discipline to keep the system coherent. Here the conventions are encoded in schemas and applied by the skills that write your notes, so filing stays consistent without you holding it in your head. The one thing no tooling can do for you is the weekly review, and that is deliberate: it is where you decide what mattered.
 
@@ -77,12 +77,6 @@ claude
 /sb-init
 ```
 
-**With Claude Cowork** (no terminal): in the Claude desktop app, open Cowork, click **Work in a Folder**, select the `my-second-brain` folder, then ask:
-
-```
-Read .claude/skills/sb-init/SKILL.md and run the setup interview.
-```
-
 **With any other harness** (Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode, Windsurf, Qwen Code, Kiro and the rest): open the folder in your agent, which reads `AGENTS.md` on its own in most cases ([docs/harnesses.md](docs/harnesses.md) lists the exceptions and what to approve, such as the project hooks of Codex and Gemini CLI), then ask:
 
 ```
@@ -104,7 +98,6 @@ The workspace is plain files plus Markdown instructions, so any agent that can r
 | Surface | Experience |
 |---|---|
 | **Claude Code** (terminal, desktop app, IDE, web) | Skills as slash commands (`/sb-init`, `/capture`, `/curate`), the title alias hook, the `librarian` subagent, git integration |
-| **Claude Cowork** | No terminal at all: connect the folder via "Work in a Folder" and drive everything conversationally. Not re-tested since the workspace moved to `AGENTS.md`: if the conventions are not picked up, start with "read AGENTS.md" |
 | **Codex, Gemini CLI, GitHub Copilot, Cursor, OpenCode, Windsurf, Cline, Roo Code, Zed, Amp, Goose, Junie, Qwen Code, Kiro, Antigravity, Aider** | The same instructions and skills. Entity contexts load on their own in most of them, the alias hook is wired for Codex and Gemini CLI and reused by Cursor, Copilot and Windsurf from the Claude Code configuration, and a git pre-commit hook covers the others. See [docs/harnesses.md](docs/harnesses.md) for what each one loads and how to wire Basic Memory |
 
 On a surface without slash commands, invoke a skill by asking: "read `.claude/skills/capture/SKILL.md` and file this email". The conventions (paths, naming, frontmatter) live in `AGENTS.md` and `.claude/rules/`, so they hold whichever agent you use. Only Claude Code was tested in a real session for this release, the other rows of the compatibility page rest on each vendor's documentation and say so.
@@ -211,7 +204,7 @@ Sixteen skills ship with the workspace, routed through `.claude/skill-registry.m
 
 ## Requirements
 
-- **An agent harness** (required): [Claude Code](https://claude.com/claude-code) 2.1.281 or later (2.1.277 reads `AGENTS.md`, but until 2.1.281 sessions on Bedrock, Vertex or with telemetry disabled read `CLAUDE.md` only), in the terminal, desktop app, IDE extension, or web, or any harness listed in [docs/harnesses.md](docs/harnesses.md). Or [Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork) for a terminal-free workspace.
+- **An agent harness** (required): [Claude Code](https://claude.com/claude-code) 2.1.281 or later (2.1.277 reads `AGENTS.md`, but until 2.1.281 sessions on Bedrock, Vertex or with telemetry disabled read `CLAUDE.md` only), in the terminal, desktop app, IDE extension, or web, or any harness listed in [docs/harnesses.md](docs/harnesses.md).
 - **Basic Memory** (recommended): local semantic search and knowledge graph over your notes, and 1.0 or later is the floor, since its MCP tools (`bm_search`, `bm_context`, ...) are the ones the skills and agents call. It needs Python 3.12 for itself, which `uv` provides without touching the interpreter you run the scripts with. `/sb-init` guides the installation (`uv tool install basic-memory`). Upgrading from 0.2x renames the MCP tools for every project on the machine and writes a `permalink:` into your notes, see the 0.7.0 section of `CHANGELOG.md`. Basic Memory Cloud is a separate paid product, but this workspace runs local by default and never requires it.
 - **Python 3.10 or later** (required for the maintenance scripts and their tests): standard library only, run them with `python3 -I` from the workspace root. PyYAML is optional: when it is importable, `check_frontmatter_damage.py` adds an `invalid-yaml` diagnostic and the test suite runs its YAML validity checks, and when it is missing both say so and carry on.
 - **Obsidian** (optional): a pleasant reading and graph view. The live indexes in `atlas/maps/` are Bases files, and Bases is a core plugin, so nothing to install for them. Wiki-links are written against titles, which Obsidian does not read, so install the [Alias Linker](https://github.com/johannrichard/alias-linker) community plugin to make them resolve. Agent-readable static versions are generated by script either way.
@@ -260,7 +253,7 @@ Bug reports, skill ideas, and pull requests are welcome. See [CONTRIBUTING.md](C
 
 ## Acknowledgements
 
-The term "second brain" was popularized by Tiago Forte's [Building a Second Brain](https://www.buildingasecondbrain.com/), and the zone design owes ideas to PARA and the Zettelkasten tradition. The layered architecture (immutable raw sources, an agent-maintained distilled layer, schemas that govern the workflows) echoes Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern. The agent-first layer rests on the [AGENTS.md](https://agents.md/) and [Agent Skills](https://agentskills.io/specification) standards, the harnesses that implement them ([Claude Code](https://claude.com/claude-code), [Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), Codex, Gemini CLI and the others listed in [docs/harnesses.md](docs/harnesses.md)), [Basic Memory](https://docs.basicmemory.com), and [Obsidian](https://obsidian.md).
+The term "second brain" was popularized by Tiago Forte's [Building a Second Brain](https://www.buildingasecondbrain.com/), and the zone design owes ideas to PARA and the Zettelkasten tradition. The layered architecture (immutable raw sources, an agent-maintained distilled layer, schemas that govern the workflows) echoes Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern. The agent-first layer rests on the [AGENTS.md](https://agents.md/) and [Agent Skills](https://agentskills.io/specification) standards, the harnesses that implement them ([Claude Code](https://claude.com/claude-code), Codex, Gemini CLI and the others listed in [docs/harnesses.md](docs/harnesses.md)), [Basic Memory](https://docs.basicmemory.com), and [Obsidian](https://obsidian.md).
 
 ## License
 
