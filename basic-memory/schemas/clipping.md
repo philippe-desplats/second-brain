@@ -31,6 +31,7 @@ settings:
     - partner
     - personal
     tags?(array): string, "free-form keywords"
+    rating?: integer, "usefulness from 1 to 7, given by the owner"
     client?: ClientContext, "client involved if the clipping was captured for one"
     partner?: PartnerContext, "partner involved if the clipping was captured for one"
     about?: Topic, "subject the clipping documents"

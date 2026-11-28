@@ -26,6 +26,12 @@ settings:
     works_at?: ClientContext, "primary client entity"
     partner_at?: PartnerContext, "primary partner entity"
     notes?: string, "free-form note about the person"
+    last_contact?: string, "date of the last exchange, YYYY-MM-DD, computed by update_last_contact.py or set by hand"
+    last_contact_source?(enum):
+    - email
+    - meeting
+    - manual
+    cadence?: integer, "how often to get back in touch, in weeks, set by the owner"
 ---
 
 # Schema, Person
@@ -47,6 +53,10 @@ Without a `person` schema, people only exist as `[contact]` observations in the 
 
 `[[First Last]]` for unambiguous people.
 `[[First Last (Company)]]` if two people share the same name (two Sams, two Chris).
+
+## Contact dates
+
+`last_contact` is the date of the last exchange with the person. `basic-memory/scripts/update_last_contact.py` computes it from the emails and meetings filed in the workspace and records where it came from in `last_contact_source`. A date set by hand (`last_contact_source: manual`) always wins over an older computed one, since many exchanges never get filed. `cadence`, in weeks, is how often the owner wants to get back in touch. `atlas/maps/people-to-contact.base` lists the people with a cadence, oldest contact first, and `/weekly-review` and `/today` name the ones overdue.
 
 ## Expected observations
 

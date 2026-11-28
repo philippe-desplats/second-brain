@@ -29,7 +29,7 @@ next_step: steps/step-01-scan.md
 
 ## YOUR TASK:
 
-Parse user input to extract flags (-p, -n), compute the period start/end dates, and prepare state for the scan step.
+Parse user input to extract flags (-p, -q, -n, --year), compute the period start/end dates, and prepare state for the scan step.
 
 ---
 
@@ -40,6 +40,8 @@ period: "last 7 days"
 period_start: "{today - 7 days}"
 period_end: "{today}"
 publish_mode: false
+short_mode: false
+year: null
 ```
 
 ---
@@ -58,6 +60,8 @@ Run `date +%Y-%m-%d` to determine today's date. This is the reference for all pe
 ```
 Enable flags:
   -n          -> {publish_mode} = true
+  -q          -> {short_mode} = true
+  --year YYYY -> {year} = YYYY, {period_start} = YYYY-01-01, {period_end} = YYYY-12-31 or today if earlier
   -p <period> -> parse period string (see below)
 
 No remainder expected (this skill takes no positional arguments)
@@ -90,9 +94,10 @@ Use `date` commands to compute exact YYYY-MM-DD values for `{period_start}` and 
 **Display to user:**
 
 ```
-Pulse configuration:
+Weekly review configuration:
   Period: {period}
   From {period_start} to {period_end}
+  Mode: {full / short (-q)}
   Publish: {yes/no}
 ```
 
@@ -102,7 +107,7 @@ Then proceed directly to step 1.
 
 ## SUCCESS METRICS:
 
-✅ Flags correctly parsed (-p and -n)
+✅ Flags correctly parsed (-p, -q, -n and --year)
 ✅ Period dates computed as valid YYYY-MM-DD
 ✅ `{period_start}` is before `{period_end}`
 ✅ Configuration displayed to user
@@ -119,7 +124,7 @@ Then proceed directly to step 1.
 
 ## NEXT STEP:
 
-After initialization, load `./step-01-scan.md`
+After initialization, load `./step-03-annual.md` if `{year}` is set, otherwise `./step-01-scan.md`
 
 <critical>
 Remember: This step is ONLY about parsing flags and computing dates. Do NOT scan any workspace files. Do NOT read client contexts. That happens in step 1.

@@ -1,6 +1,6 @@
 # Reading profile
 
-The owner's reading profile decides how knowledge is shown to them, never how it is stored. Notes stay in canonical Markdown, conformant to `basic-memory/schemas/`, so every agent and every harness reads the same source. The profile is applied at read time by `/to-reading`, by the digest of `/weekly-review`, and by any agent presenting a note to the owner.
+The owner's reading profile decides how knowledge is shown to them, never how it is stored. Notes stay in canonical Markdown, conformant to `basic-memory/schemas/`, so every agent and every harness reads the same source. The profile is applied at read time by `/to-reading`, by the digest (in `/weekly-review`, `/today` or the monthly `/review-knowledge -w 30`, per the `digest` option), and by any agent presenting a note to the owner.
 
 The profile is what makes distilled knowledge worth reading or not. A note that opens on the conclusion the owner wants, at their level, with the diagram they think in, gets read. The same facts in the wrong shape get skipped, and a second brain nobody reads loses its value. So the interview below is deliberately detailed: ask every question, never collapse rounds to save time.
 
@@ -73,7 +73,7 @@ The level decides what gets explained. An expert reader never gets a definition 
 ### Round 4, the habit
 
 13. **Where you read**: in Obsidian (`obsidian`), as a page in the browser (`html`), on the phone (`mobile`), printed or as a PDF (`print`).
-14. **When the digest comes**: inside the weekly review (`weekly`, recommended), every morning (`daily`), once a month (`monthly`), never (`never`).
+14. **When the digest comes**: inside the weekly review (`weekly`, recommended), every morning in `/today` (`daily`), once a month in the monthly curation `/review-knowledge -w 30` (`monthly`), never (`never`). With `daily` or `monthly`, the weekly review only shows one line pointing to where the digest is.
 15. **How many notes per digest**: 3, 5, 10, all of them (`0` stored for all).
 
 Then ask 2 open questions in prose and wait for each answer:

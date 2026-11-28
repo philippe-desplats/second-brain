@@ -55,3 +55,4 @@ tmp/
 
 # Curation reminders (ephemeral, self-deleting after the review)
 inbox/*-note-curation-reminder.md
+inbox/*-note-problems-watch.md

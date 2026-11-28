@@ -38,14 +38,14 @@ Inside a schema, the frontmatter contract lives in its `settings.frontmatter:` b
 | meeting | [meeting.md](../../basic-memory/schemas/meeting.md) | `{entity}/{project}/meetings/` | `[decision]`, `[action]`, `[risk]`, `[milestone]`, `[question]` |
 | transcript | [transcript.md](../../basic-memory/schemas/transcript.md) | `{entity}/{project}/transcripts/` | Raw meeting or recording transcript |
 | email | [email.md](../../basic-memory/schemas/email.md) | `{entity}/{project}/emails/` | `[decision]`, `[action]`, `[commitment]`, `[question]` |
-| clipping | [clipping.md](../../basic-memory/schemas/clipping.md) | `{entity}/{project}/clippings/` | `[quote]`, `[takeaway]`, `[question]` |
+| clipping | [clipping.md](../../basic-memory/schemas/clipping.md) | `{entity}/{project}/clippings/` | `[quote]`, `[takeaway]`, `[question]`, `rating` |
 | research | [research.md](../../basic-memory/schemas/research.md) | Project root | `[finding]`, `[source]`, `[question]`, `[hypothesis]`, `[recommendation]` |
 | brainstorm | [brainstorm.md](../../basic-memory/schemas/brainstorm.md) | Project root | `[idea]`, `[question]`, `[pro]`, `[con]`, `[decision]` |
-| strategy | [strategy.md](../../basic-memory/schemas/strategy.md) | Project root | `[goal]`, `[milestone]`, `[decision]`, `[risk]`, `[kpi]` |
+| strategy | [strategy.md](../../basic-memory/schemas/strategy.md) | Project root | `[goal]`, `[milestone]`, `[decision]`, `[risk]`, `[kpi]`, `[problem]` |
 | writing | [writing.md](../../basic-memory/schemas/writing.md) | Project root | `[claim]`, `[proof]`, `[cta]` |
-| note | [note.md](../../basic-memory/schemas/note.md) | Project root or `notes/` | free categories |
-| session | [session.md](../../basic-memory/schemas/session.md) | `{entity}/{project}/sessions/` | `[done]`, `[next]`, `[blocker]`, `[decision]`, `[open-question]` |
-| deliverable | [deliverable.md](../../basic-memory/schemas/deliverable.md) | `{entity}/{project}/deliverables/` | `[commitment]`, `[clause]`, `[item]`, `[risk]` |
+| note | [note.md](../../basic-memory/schemas/note.md) | Project root or `notes/` | free categories, among them `[lesson]`, `[outcome]`, `[prompt]`, `[feedback]` |
+| session | [session.md](../../basic-memory/schemas/session.md) | `{entity}/{project}/sessions/` | `[done]`, `[next]`, `[blocker]`, `[decision]`, `[open-question]`, `[waiting]`, `[someday]` |
+| deliverable | [deliverable.md](../../basic-memory/schemas/deliverable.md) | `{entity}/{project}/deliverables/` | `[commitment]`, `[clause]`, `[item]`, `[risk]`, `reusable` |
 
 ## Decision matrix, which type to choose?
 
@@ -119,7 +119,7 @@ Whenever a file mentions a modeled entity (client, partner, person, topic, servi
 `note` is the catch-all, so it carries two classification fields that answer different questions. Both are optional and they do not compete.
 
 - **`subtype`** names the *genre* of a structural note: `moc`, `index`, `pattern`, `playbook`, `guide`, `runbook`, `decision`. It is what `atlas/` and `knowledge/` sort on, and what the Bases views filter on.
-- **`note_type`** names the *shape* of an ordinary note: `summary`, `context`, `cheatsheet`, `reading`, `journal`, `history`, `checkpoint`, `reminder`, `todo`, `other`.
+- **`note_type`** names the *shape* of an ordinary note: `summary`, `context`, `cheatsheet`, `reading`, `journal`, `history`, `checkpoint`, `reminder`, `todo`, `til`, `retrospective`, `other`.
 
 A note in `knowledge/` uses `subtype`. A daily journal entry uses `note_type`. Most notes use neither. Never set `subtype: note`, which says nothing; if no genre fits, leave the field out.
 
@@ -131,6 +131,7 @@ This constrains every schema change:
 
 - **Never reuse an existing name for a different meaning.** `author` already means "author of the captured source" in `clipping`; a field meaning "who wrote this note" must not be called `author`.
 - **Check the name against every schema before adding it**, not only against the one you are editing.
+- `rating` (note, clipping) and `reusable` (note, deliverable) are shared names with the same meaning on both types, so they stay as declared.
 - Known deliberate overlaps, documented rather than fixed: `client` and `partner` are a required identity in the context schemas and an optional relation in eleven others; `about` targets a `Topic` in some schemas and a `ProjectBrief` in others; `implements` targets `Research` in `strategy` and `Strategy` in `deliverable`.
 
 ### Why `status` keeps fifteen different vocabularies
@@ -151,12 +152,13 @@ It is deliberately **not** on `clipping`, `email`, `transcript` or `meeting`. On
 
 The point is not bookkeeping, it is the question you can ask six months later: *what in my distilled knowledge did I not write myself?* A second brain whose owner can no longer tell their own thinking from generated text has lost the thing that made it worth keeping.
 
-Four rules follow from it:
+Five rules follow from it:
 
-1. **Mark it.** A note drafted or rewritten by an agent carries `written_by: agent`. Approving a draft does not change that value; approval is a review, not authorship.
-2. **Quarantine it.** `inbox/` is where generated material lands. A note carrying `written_by: agent` is never moved straight into `knowledge/`, it goes through `/to-knowledge`, which may publish with or without the owner's approval (see `.claude/rules/knowledge.md`).
-3. **Track the read.** `owner_reviewed: YYYY-MM-DD`, set by `/mark-read`, records that the owner read the note. It is not authorship: the note keeps `written_by: agent`. An agent-written note without `owner_reviewed` is unread, and the weekly review surfaces it.
-4. **Split the labour.** The agent files, tags, repairs links, distills and formats. The owner reads, corrects through `/mark-read`, and keeps every judgement call.
+1. **Mark it:** A note drafted or rewritten by an agent carries `written_by: agent`. Approving a draft does not change that value, since approval is a review, not authorship.
+2. **Quarantine it:** `inbox/` is where generated material lands. A note carrying `written_by: agent` is never moved straight into `knowledge/`, it goes through `/to-knowledge`, which may publish with or without the owner's approval (see `.claude/rules/knowledge.md`).
+3. **Owner sections in an agent note:** a note an agent compiled may hold sections that are the owner's verbatim words: the answers of a post-mortem (`What worked`, `What did not`, `Lesson`) and of an annual review. The note keeps `written_by: agent`, those sections are the owner's by construction, and no agent ever edits them.
+4. **Track the read:** `owner_reviewed: YYYY-MM-DD`, set by `/mark-read`, records that the owner read the note. It is not authorship: the note keeps `written_by: agent`. An agent-written note without `owner_reviewed` is unread, and the weekly review surfaces it.
+5. **Split the labour:** The agent files, tags, repairs links, distills and formats. The owner reads, corrects through `/mark-read`, and keeps every judgement call.
 
 ## Mandatory symmetric pairs
 
@@ -173,7 +175,7 @@ Check via `python3 basic-memory/scripts/check_symmetric_relations.py --check`.
 
 ## Maintenance scripts
 
-In `basic-memory/scripts/` (26 files, 22 scripts and the 4 modules they share):
+In `basic-memory/scripts/` (28 files, 24 scripts and the 4 modules they share):
 
 - `frontmatter.py`, not a pass: the one frontmatter reader and writer, imported by every script that reads or rewrites a frontmatter, so the grammar Basic Memory writes (column-0 lists, values folded at 80 columns) is implemented once
 - `corpus.py`, not a pass: the shared definition of what counts as a note, and `iter_corpus_notes`, the one walk every pass uses
@@ -197,10 +199,12 @@ In `basic-memory/scripts/` (26 files, 22 scripts and the 4 modules they share):
 - `backfill_log.py`, rebuilds the operations log from the git history, one line per commit, dry-run by default, `--apply` to write, `--since` to start at a date
 - `check_harness_compat.py`, read-only, verifies the workspace works in every agent harness: the skills against the Agent Skills spec, the `.agents/skills` and `.kiro/skills` links, no `CLAUDE.md` anywhere in the tree, `AGENTS.md` under 32 KiB, no tool name that exists in a single harness, and the hook configs being valid
 - `check_unresolved_relations.py`, reports the wiki-links that resolve to nothing in the Basic Memory index
-- `check_consistency.py`, validates skill frontmatter templates against the schemas, flags properties a Bases view reads but no schema declares, and reports dead wiki-links
+- `check_consistency.py`, validates skill frontmatter templates against the schemas, flags properties a Bases view reads but no schema declares, reports dead wiki-links, and warns on a relation of `knowledge/` without its reason
 - `audit_field_usage.py`, measures the real fill rate of every declared schema field and surfaces fields used in notes but declared nowhere
 - `propose_pruning.py`, proposes notes untouched and unlinked for a period, for human validation, never deletes
-- `curation_reminder.py`, drops a reminder note in `inbox/` and fires a best effort OS notification, scheduled via launchd, cron, or Task Scheduler, idempotent at one reminder per day, and never runs the assistant itself
+- `curation_reminder.py`, drops a reminder note in `inbox/` and fires a best effort OS notification, scheduled via launchd, cron, or Task Scheduler, idempotent at one reminder per day, and never runs the assistant itself. `--problems` is the monthly variant listing the favorite problems and the material gathered for each
+- `update_last_contact.py`, computes `last_contact` on person notes from the emails and meetings filed, never moves a date backwards and never overrides a newer manual date, dry-run by default, `--apply` to write, `--due` to list the people overdue on their `cadence`
+- `random_revisit.py`, draws N random notes of the corpus for a revisit, `--seed` for a reproducible draw
 
 The scripts are tested, standard library only, against inputs shaped the way Basic Memory writes them. Run the suite from the workspace root:
 

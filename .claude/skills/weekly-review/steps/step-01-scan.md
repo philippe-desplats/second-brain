@@ -13,7 +13,7 @@ next_step: steps/step-02-report.md
 - ✅ ALWAYS scan every zone directory under `sources/` (the kept zones are listed in `.sb-config.json`; pruned zones simply do not exist)
 - 📋 YOU ARE a scanner collecting raw data, not a report writer
 - 💬 FOCUS on finding files, categorizing them, and identifying patterns
-- 🚫 FORBIDDEN to write any output file in this step
+- 🚫 FORBIDDEN to write any output file in this step, the only exception is the `update_last_contact.py --apply` maintenance run of section 7e
 
 ## EXECUTION PROTOCOLS:
 
@@ -36,6 +36,8 @@ Scan the entire workspace for files created or modified during the period, categ
 ---
 
 ## EXECUTION SEQUENCE:
+
+**Short mode (`{short_mode}`):** run only sections 1, 7, 7b and 7c, then go to step 2. The other sections are the full review's.
 
 ### 1. Find Files by Date
 
@@ -181,7 +183,7 @@ In recently created/modified files, search for patterns indicating open action i
 - Sections titled "Actions", "Next steps", "TODO", "To do", "Follow-up"
 - Lines containing "to do", "follow up", "send", "schedule", "notify"
 
-Store found items in `{actions_pending}` with source file reference.
+Store found items in `{actions_pending}` with source file reference. An item extracted from an inbound email or a client document is stored with the label "inbound, not your commitment" and is never listed as the owner's own action. Only items from the owner's own notes and sessions count as the owner's actions.
 
 ### 7b. What the second brain learned
 
@@ -189,7 +191,38 @@ List the knowledge notes created or changed in the period, from the operations l
 
 Then list the notes of `knowledge/` with `written_by: agent` and no `owner_reviewed`, oldest first.
 
-Read `reading_profile` in `.sb-config.json`. Store `{learned}` (new or changed notes, with titles), `{unread}` (unread notes), and `{digest_size}` (`reading_profile.digest_size`, 5 when the profile is unset, all when it is 0). If `reading_profile.digest` is `never`, store `{learned}` empty and skip the rest of this section.
+Read `reading_profile` in `.sb-config.json`. Store `{unread}` (unread notes) and `{digest_size}` (`reading_profile.digest_size`, 5 when the profile is unset, all when it is 0). The digest rhythm, `reading_profile.digest`, decides where the digest appears:
+
+- `weekly`, or the profile unset: store `{learned}` (new or changed notes, with titles), the digest is in this report.
+- `daily`: store `{learned}` empty, the report shows one line "Daily digest is on, see /today".
+- `monthly`: store `{learned}` empty, the report shows one line "Monthly digest is on, see the monthly /review-knowledge -w 30".
+- `never`: store `{learned}` empty and show nothing about the digest.
+
+### 7c. Open sessions: next steps, waiting, someday
+
+For each project folder, list its `sessions/` folder sorted by name and read the most recent file only if its frontmatter says `status: open`. Collect its `[next]`, `[blocker]`, `[waiting]` and `[someday]` observations with the project name. A `[waiting]` line carries its person and the date it was asked: compute its age in days. Store `{sessions_open}`.
+
+In short mode, stop here and go to step 2.
+
+### 7d. Get Clear inputs
+
+- **Inbox:** list `inbox/` (not its README). For each item, its age in days from its `date` or file date, and whether it carries `written_by: agent`, and whether it is tracked by git. A note tagged `problem-watch` is never an agent purge candidate before it is 45 days old. Store `{inbox_items}`.
+- **Clippings without a takeaway:** notes of `type: clipping` older than 14 days with no `[takeaway]` observation. Store `{clippings_untaken}`, 10 at most, oldest first.
+
+### 7e. Get Current inputs
+
+- **Intensity:** project briefs with `status: active`, grouped by `intensity` (`unset` when absent). Read `focus_limit` in `.sb-config.json` (5 when absent). Store `{projects_by_intensity}`.
+- **Contacts to get back to:** first run `python3 -I basic-memory/scripts/update_last_contact.py --apply` without asking, it is pure maintenance (dates never move backwards, a manual date wins), and log it in the operations log. Then run `python3 -I basic-memory/scripts/update_last_contact.py --due` and keep its list. Store `{contacts_due}`.
+- **What the review writes:** its own report, the `last_contact` dates through that script, the operations log line, and only what the owner approves in section 1b of step 2. Nothing else.
+- **Decisions due:** notes with `subtype: decision`, a `review_on` date on or before today, and an empty `outcome`. Store `{decisions_due}`.
+- **Finished projects without a post-mortem:** project briefs with `status: done` whose folder holds no note with `note_type: retrospective`. Store `{done_without_retro}`.
+
+### 7f. Get Creative inputs
+
+- **Favorite problems:** if `sources/internal/favorite-problems.md` exists, read its `[problem]` observations (`slug: question`) and count, for each slug, the notes whose `tags` contain `problem/{slug}`, leaving out the notes tagged `problem-watch` (the monthly watch notes), and how many of them are new in the period. Store `{problems}`.
+- **Recall questions:** only if `reading_profile.ending` in `.sb-config.json` contains `recall-questions`. Pick up to 3 `[prompt]` observations from `knowledge/` notes, preferring the notes whose `owner_reviewed` is oldest. These questions are written by the owner, never generate one. Store `{recall}`.
+- **Random revisit:** `grep` the month files of `log/` covering the last 90 days for `review-knowledge | revisit`. If there is none, set `{revisit_due}` to true.
+- **Curation:** `grep` the same month files for a `review-knowledge | curation` line in the last 30 days (both forms, `curation, {n} actions validated` and `curation report`). A revisit line does not count. If there is none, the report reminds the owner once of the monthly `/review-knowledge -w 30`.
 
 ### 8. Invoicing Data (Optional Enrichment)
 

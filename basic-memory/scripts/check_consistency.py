@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the workspace agrees with itself.
 
-Four defect classes kept recurring across manual reviews of this repository,
+Five defect classes kept recurring across manual reviews of this repository,
 and all four are mechanically detectable. This script exists so they are
 caught by a command rather than by whoever happens to look closely.
 
@@ -28,6 +28,12 @@ caught by a command rather than by whoever happens to look closely.
        produces a view that renders empty with no error. Found once by hand:
        three of the four slugs on the demo briefs were invented. Reported as a
        warning, since writing a brief before its topic note is legitimate.
+
+    5. A knowledge note links to another without saying why.
+       In `knowledge/`, each `- verb [[Target]]` line of the `## Relations`
+       section should carry its reason in parentheses after the link, because
+       a bare edge says that 2 notes are related and never what the link means
+       six months later. Reported as a warning, never an error.
 
 Read-only. It reports and exits non-zero on findings, it changes nothing.
 
@@ -242,10 +248,77 @@ def check_topic_slugs() -> list[dict]:
     return findings
 
 
+RELATIONS_HEADING_RE = re.compile(r"^(#{1,6})\s+Relations\s*$")
+HEADING_RE = re.compile(r"^(#{1,6})\s")
+# `- verb [[A]]` or `- verb [[A]], [[B]]`, the verb starting with any letter
+# (`étend`), then whatever follows the last link.
+RELATION_LINE_RE = re.compile(
+    r"^\s*-\s+[^\W\d][\w-]*\s+\[\[[^\]]+\]\](?:\s*,\s*\[\[[^\]]+\]\])*(.*)$")
+
+
+def has_reason(rest: str) -> bool:
+    """Does `rest` open with a balanced `(reason)`, nested parentheses allowed."""
+    rest = rest.lstrip()
+    if not rest.startswith("("):
+        return False
+    depth = 0
+    for index, char in enumerate(rest):
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                inner = rest[1:index]
+                return bool(inner) and inner[0] not in "() \t"
+    return False
+
+
+def check_relation_reasons() -> list[dict]:
+    """Each relation line of a knowledge note should say why, in parentheses.
+
+    Scope is `knowledge/` only, the zone read months later as settled
+    understanding. A `- verb [[Target]]` line under `## Relations` without
+    `(reason)` after the link is a warning. Several links may share one reason
+    (`- verb [[A]], [[B]] (reason)`) and the reason may hold nested parentheses.
+    Fenced code is ignored, and a file that is not UTF-8 is a warning of its own.
+    """
+    findings = []
+    base = WORKSPACE / "knowledge"
+    if not base.is_dir():
+        return findings
+    for path in iter_files(base, "*.md"):
+        rel = path.relative_to(WORKSPACE).as_posix()
+        level = None
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            findings.append({"check": "relations", "file": rel, "severity": "warning",
+                             "issue": f"cannot read the file as UTF-8, relations not checked ({exc.__class__.__name__})"})
+            continue
+        for number, line in enumerate(strip_fences(text).splitlines(), 1):
+            heading = HEADING_RE.match(line)
+            if heading:
+                if level is not None and len(heading.group(1)) <= level:
+                    level = None
+                opener = RELATIONS_HEADING_RE.match(line)
+                if opener:
+                    level = len(opener.group(1))
+                continue
+            if level is None:
+                continue
+            match = RELATION_LINE_RE.match(line)
+            if match and not has_reason(match.group(1)):
+                findings.append({"check": "relations", "file": rel, "line": number,
+                                 "severity": "warning",
+                                 "issue": "relation carries no reason, add one in parentheses "
+                                          "after the link, for example `(same kickoff failure)`"})
+    return findings
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["templates", "views", "links", "topics"],
+    ap.add_argument("--only", choices=["templates", "views", "links", "topics", "relations"],
                     help="run a single check")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args(argv)
@@ -260,6 +333,8 @@ def main(argv: list[str]) -> int:
         findings += check_wikilinks()
     if args.only in (None, "topics"):
         findings += check_topic_slugs()
+    if args.only in (None, "relations"):
+        findings += check_relation_reasons()
 
     if args.json:
         print(json.dumps({"finding_count": len(findings), "findings": findings},
@@ -272,6 +347,7 @@ def main(argv: list[str]) -> int:
         print("  every property a view reads is declared by a schema")
         print("  every wiki-link resolves")
         print("  every topic slug names a real entry")
+        print("  every knowledge relation carries a reason")
         return 0
 
     by_check: dict[str, list[dict]] = {}
@@ -280,7 +356,8 @@ def main(argv: list[str]) -> int:
     labels = {"templates": "Skill templates that would produce invalid notes",
               "views": "Properties read by a view but declared in no schema",
               "links": "Wiki-links that resolve to nothing",
-              "topics": "Topic slugs naming no entry in atlas/topics/ (warning)"}
+              "topics": "Topic slugs naming no entry in atlas/topics/ (warning)",
+              "relations": "Knowledge relations without a reason in parentheses (warning)"}
     errors = [f for f in findings if f.get("severity") != "warning"]
     print(f"Consistency check: {len(errors)} error{'s' if len(errors) != 1 else ''}, "
           f"{len(findings) - len(errors)} warning{'s' if len(findings) - len(errors) != 1 else ''}\n")

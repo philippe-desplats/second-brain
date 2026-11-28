@@ -58,15 +58,17 @@ Ritualize it with a weekly review: "what did I learn this week that deserves a r
 
 ## Relations
 
-`knowledge/` notes must reference their sources via wiki-links:
+`knowledge/` notes must reference their sources via wiki-links, each with its reason in parentheses: a few words saying why the link exists. The Zettelkasten tradition asks to "always state explicitly why you made" a connection, and a reason is what lets a reader, or an agent, judge a link without opening both notes.
 
 ```markdown
 ## Relations
 
-- distilled_from [[Globex Onboarding]]
-- used_by [[Initech Onboarding]]
-- about [[Client Onboarding]]
+- distilled_from [[Globex Onboarding]] (the kickoff failed without a named contact)
+- used_by [[Initech Onboarding]] (applied with the named-contact rule from day one)
+- about [[Client Onboarding]] (the topic this playbook serves)
 ```
+
+`check_consistency.py` warns on a relation line of `knowledge/` without a reason. It is a warning, never a failure. Notes outside `knowledge/` keep bare relations.
 
 ## Provenance line
 
@@ -80,11 +82,11 @@ _Distilled from Globex and Initech onboardings on 2026-07-02. See Relations for 
 
 Knowledge is created by the agent so that nothing is lost for lack of time or energy, and read by the owner so that it stays knowledge. Three mechanisms hold that together.
 
-**The gate.** `/to-knowledge` is the only skill that writes into `knowledge/`. By default it shows the draft for approval before saving. With `-a`, or when the owner asks it to proceed unattended, it publishes without approval. Either way the note carries `written_by: agent`, since approval is a review, not authorship. `archive-project` is forbidden from touching the zone, `to-map` writes only to `atlas/maps/`, and `review-knowledge` writes nowhere itself.
+**The gate:** `/to-knowledge` is the only skill that creates notes in `knowledge/`, and `/mark-read` is the only other skill that writes into them, limited to the owner's own acts on a note (read marks, ratings, confidence, outcomes, recall questions, approved corrections). By default `/to-knowledge` shows the draft for approval before saving. With `-a`, or when the owner asks it to proceed unattended, it publishes without approval. Either way the note carries `written_by: agent`, since approval is a review, not authorship. `archive-project` is forbidden from touching the zone, `to-map` writes only to `atlas/maps/`, and `review-knowledge` writes nowhere itself, except the links the owner picks during a random revisit (`-revisit`).
 
-**The read.** A note the owner has gone through carries `owner_reviewed: YYYY-MM-DD`, set by `/mark-read`, which also takes the owner's corrections and their feedback on the format. `/to-reading` shows any note in the owner's reading profile (`.claude/skills/references/reading-profile.md`). `/weekly-review` lists the knowledge created since the last review and puts the unread notes forward.
+**The read:** A note the owner has gone through carries `owner_reviewed: YYYY-MM-DD`, set by `/mark-read`, which also takes the owner's corrections and their feedback on the format. `/to-reading` shows any note in the owner's reading profile (`.claude/skills/references/reading-profile.md`). `/weekly-review` lists the knowledge created since the last review and puts the unread notes forward.
 
-**The quarantine.** `inbox/` is where machine-produced material lands while it waits to be classified. A note carrying `written_by: agent` is never moved straight into `knowledge/`, it goes through `/to-knowledge` like any other candidate, which means it must also clear the three-occurrence threshold.
+**The quarantine:** `inbox/` is where machine-produced material lands while it waits to be classified. A note carrying `written_by: agent` is never moved straight into `knowledge/`, it goes through `/to-knowledge` like any other candidate, which means it must also clear the three-occurrence threshold.
 
 The reason is the failure mode this zone exists to prevent. A distilled note is read months later as settled understanding. An agent-written note nobody has read can carry an error that looks established, so the provenance and the read stay visible on every note, and the weekly review keeps the unread ones in front of the owner.
 

@@ -40,6 +40,28 @@ Remove the "If the profile above says NOT CONFIGURED" warning paragraph. If zone
 
 ### 2. Write the workspace charter (skip in quick mode)
 
+If `{favorite_problems}` is not empty, also create `sources/internal/favorite-problems.md`:
+
+```markdown
+---
+title: Favorite problems
+type: strategy
+schema_version: 1
+date: {YYYY-MM-DD}
+category: internal
+status: active
+---
+
+# Favorite problems
+
+The open questions this workspace collects material for. `/capture` tags what bears on one with `problem/{slug}`, the weekly review counts it, the librarian runs a monthly watch. Edit this list whenever it stops being true.
+
+## Observations
+
+- [problem] {slug}: {question, in the owner's words}
+```
+
+
 Create `sources/internal/second-brain-charter.md` from `{charter}`:
 
 ```markdown
@@ -79,7 +101,7 @@ date: {today}
 - about [[{org_name}, company context]]
 ```
 
-Write it in the working language: this file belongs to the owner, not to the structure. (The charter and `CONTEXT.md` are the two zone-level files of `sources/internal/`, which is a zone root and not an entity root; everything else written there goes in a project folder.)
+Write it in the working language: this file belongs to the owner, not to the structure. (The charter, `CONTEXT.md` and `favorite-problems.md` are the three zone-level files of `sources/internal/`, which is a zone root and not an entity root, and everything else written there goes in a project folder.)
 
 ### 3. Write the business context
 

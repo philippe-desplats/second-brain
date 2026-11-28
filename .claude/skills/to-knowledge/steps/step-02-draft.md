@@ -53,6 +53,7 @@ status: active
 date: {YYYY-MM-DD}
 topics: [{topic}, {related_topic_1}, {related_topic_2}]
 written_by: agent
+confidence: {low | medium | high}
 ---
 
 # {Human-readable title}
@@ -87,11 +88,11 @@ _Distilled from {N} real occurrences in the workspace ({start date} -> {end date
 
 ## Relations
 
-- about [[{Main topic}]]
+- about [[{Main topic}]] ({why this topic, in a few words})
 {For each source in {sources_found}}:
-- distilled_from [[{Source N title}]]
-- contains [[{sub-pattern 1}]]
-- contains [[{sub-pattern 2}]]
+- distilled_from [[{Source N title}]] ({what this source shows of the pattern})
+- contains [[{sub-pattern 1}]] ({why it belongs here})
+- contains [[{sub-pattern 2}]] ({why it belongs here})
 ```
 
 ### 3. Fill the template
@@ -110,7 +111,10 @@ From `{sources_found}`:
 5. **Sourced examples**: for each source in `{sources_found}`, extract the concrete element that illustrates this pattern
 6. **Anti-patterns**: deduce from the errors or problematic variations seen in the sources
 7. **Variants**: if several implementations legitimately diverge, document them
-8. **Relations**: `distilled_from [[X]]` for EVERY source
+8. **Relations**: `distilled_from [[X]] (reason)` for EVERY source
+9. **confidence**: `medium` at 3 concordant occurrences, `high` when there are more and they agree, `low` when the sources diverge or one of them is a draft. The owner corrects it through `/mark-read`.
+10. **Relation reasons**: every relation line carries its reason in parentheses, a few words saying why the link exists (`.claude/rules/knowledge.md`, Relations). `check_consistency.py` warns on a line without one.
+11. **Decision only**: fill `expected_outcome` (what should happen if the decision is right) and `review_on` (when to compare with reality, by default 6 months after `date`), and repeat that date in "Re-evaluation criteria". `/weekly-review` lists the decision once the date has passed.
 
 ### 4. Anonymization
 

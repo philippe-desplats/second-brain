@@ -1023,10 +1023,18 @@ def render_scalar(value, flow: bool = False) -> str:
     any case, numbers, dates). With `flow=True`, for an item inside `[...]`,
     `,` `[` `]` `{` `}` anywhere force quotes too.
 
-    None renders as `null`. Anything else is rendered as `str(value)`.
+    None renders as `null`. A Python `bool` renders as `true` or `false`, and
+    an `int` bare, since the schemas declare `integer` fields (`cadence`,
+    `rating`) that a quoted number would turn into a string. A string that
+    looks like a number stays quoted: only the value's type decides.
+    Anything else is rendered as `str(value)`.
     """
     if value is None:
         return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
     value = str(value)
     return _escape_double(value) if _needs_quotes(value, flow) else value
 

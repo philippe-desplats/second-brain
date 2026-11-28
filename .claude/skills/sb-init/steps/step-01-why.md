@@ -22,7 +22,7 @@ Most second brains die within a month because they were built on an abstract des
 
 ## EXECUTION SEQUENCE:
 
-Ask the five questions below **one at a time**, conversationally. Probe once if the answer is generic. Store answers in `{charter}`.
+Ask the six questions below **one at a time**, conversationally. Probe once if the answer is generic. Store answers in `{charter}`.
 
 ### Q1. The trigger
 
@@ -54,9 +54,15 @@ Looking for: the single flow to optimize first. The launch step (step-06) will e
 
 Looking for: the retrieval pattern that matters (by client? by topic? by date?). This informs which indexes and maps deserve attention.
 
+### Q6. The favorite problems (optional)
+
+> "Which open questions keep coming back in your work, the ones you would read anything about? Between 3 and 12, in your own words."
+
+Looking for: the questions the workspace should collect material for, Tiago Forte's "12 favorite problems". They are the owner's, never suggest one. "None for now" is a valid answer. Store `{favorite_problems}` as a list of questions, each with a short kebab-case slug in English (for example `pricing-recurring-work`).
+
 ### Synthesize
 
-Reflect the whole picture back in 5 lines maximum and ask for confirmation:
+Reflect the whole picture back in 5 lines maximum, adding the favorite problems (Q6) when the owner named some and ask for confirmation:
 
 ```
 So: {trigger summary}. Today that information {status quo summary}.

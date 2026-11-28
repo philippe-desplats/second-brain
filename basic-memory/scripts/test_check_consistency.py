@@ -114,6 +114,84 @@ class Topics(WorkspaceCase):
         self.assertEqual(findings, [])
 
 
+class RelationReasons(WorkspaceCase):
+    def findings(self):
+        out = self.ws.run("check_consistency.py", "--only", "relations", "--json")
+        return out, json.loads(out.stdout)["findings"]
+
+    def knowledge(self, relations, rel="knowledge/ops/playbook-x.md"):
+        self.ws.write(rel, note("title: X\ntype: note\nsubtype: playbook\n",
+                                "Intro.\n\n## Relations\n\n" + relations))
+
+    def test_line_without_reason_warns(self):
+        self.knowledge("- distilled_from [[Globex Onboarding]]\n")
+        out, findings = self.findings()
+        self.assertEqual(len(findings), 1, out.stdout)
+        self.assertEqual(findings[0]["severity"], "warning")
+        self.assertEqual(findings[0]["check"], "relations")
+        self.assertEqual(out.returncode, 0)
+
+    def test_line_with_reason_is_silent(self):
+        self.knowledge("- distilled_from [[Globex Onboarding]] (same kickoff failure)\n")
+        _, findings = self.findings()
+        self.assertEqual(findings, [])
+
+    def test_empty_parentheses_do_not_count(self):
+        self.knowledge("- about [[Topic]] ()\n")
+        _, findings = self.findings()
+        self.assertEqual(len(findings), 1)
+
+    def test_several_links_share_one_reason(self):
+        self.knowledge("- about [[A]], [[B]] (both cover kickoff)\n- about [[C]] , [[D]]\n")
+        _, findings = self.findings()
+        self.assertEqual(len(findings), 1)
+        text = (self.ws.root / "knowledge/ops/playbook-x.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn("[[D]]", text[findings[0]["line"] - 1])
+
+    def test_nested_parentheses_in_reason(self):
+        self.knowledge("- about [[A]] (see the fix (v2) of 2026)\n- about [[B]] (unbalanced (oops)\n")
+        _, findings = self.findings()
+        self.assertEqual(len(findings), 1)
+        text = (self.ws.root / "knowledge/ops/playbook-x.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn("[[B]]", text[findings[0]["line"] - 1])
+
+    def test_verb_starting_with_a_non_ascii_letter_is_checked(self):
+        self.knowledge("- étend [[X]]\n- étend [[Y]] (why)\n")
+        _, findings = self.findings()
+        self.assertEqual(len(findings), 1)
+
+    def test_non_utf8_file_is_a_warning_not_a_crash(self):
+        path = self.ws.root / "knowledge/ops/playbook-bad.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"---\ntitle: Bad\n---\n\n## Relations\n\n- about [[X]] \xff\xfe\n")
+        out, findings = self.findings()
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["severity"], "warning")
+        self.assertIn("UTF-8", findings[0]["issue"])
+
+    def test_only_knowledge_is_scanned(self):
+        self.ws.write("sources/internal/ops/2026-07-02-note-x.md",
+                      note("title: Y\ntype: note\n", "## Relations\n\n- about [[Topic]]\n"))
+        _, findings = self.findings()
+        self.assertEqual(findings, [])
+
+    def test_fenced_code_and_other_sections_are_ignored(self):
+        self.ws.write("knowledge/ops/playbook-x.md", note(
+            "title: X\ntype: note\n",
+            "## Notes\n\n- about [[Topic]]\n\n## Relations\n\n```\n- about [[Topic]]\n```\n\n"
+            "## Later\n\n- about [[Topic]]\n"))
+        _, findings = self.findings()
+        self.assertEqual(findings, [])
+
+    def test_line_number_is_reported(self):
+        self.knowledge("- about [[A]] (why)\n- about [[B]]\n")
+        _, findings = self.findings()
+        self.assertEqual([f["line"] for f in findings], [findings[0]["line"]])
+        text = (self.ws.root / "knowledge/ops/playbook-x.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn("[[B]]", text[findings[0]["line"] - 1])
+
+
 class Templates(WorkspaceCase):
     def findings(self):
         out = self.ws.run("check_consistency.py", "--only", "templates", "--json")
@@ -146,9 +224,9 @@ class Templates(WorkspaceCase):
 class Docstring(unittest.TestCase):
     def test_counts_its_classes(self):
         doc = check_consistency.__doc__
-        self.assertIn("Four defect classes", doc)
-        self.assertIn("    4. ", doc)
-        self.assertNotIn("    5. ", doc)
+        self.assertIn("Five defect classes", doc)
+        self.assertIn("    5. ", doc)
+        self.assertNotIn("    6. ", doc)
 
 
 if __name__ == "__main__":

@@ -60,6 +60,7 @@ After the last write of a run, add one line to the operations log with `--skill 
 | `{quick_mode}` | boolean | step-00 |
 | `{reconfigure}` | boolean | step-00 |
 | `{charter}` | object | step-01 (trigger, status_quo, success_90d, wedge_flow, retrieval_pain) |
+| `{favorite_problems}` | list | step-01 (Q6, optional: each a question with a kebab-case slug) |
 | `{profile}` | string | step-02 (agency, freelance, solopreneur, personal) |
 | `{zones}` | list | step-02 (subset of clients, partners, internal, personal) |
 | `{owner_name}` | string | step-03 |

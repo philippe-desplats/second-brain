@@ -44,6 +44,7 @@ Match the raw content against these signal sets, strongest first. One dominant s
 
 - Default fallback: factual content that documents something (a status, a synthesis, a how-to fragment) without fitting the sets above
 - Prefer `note` over forcing a weak match
+- Set `note_type: til` when the owner says "TIL" or "today I learned", or captures a short learning in their own words (a few lines, one thing learned). Keep it in the owner's words, never rewrite it into a summary
 
 ## Rarely inbound (usually produced, not captured)
 

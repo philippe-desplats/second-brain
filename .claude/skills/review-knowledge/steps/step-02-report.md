@@ -55,6 +55,8 @@ next_step: steps/step-03-execute.md
 Total: {N1 + N2 + N3 + N4} suggested actions
 ```
 
+**The lint group is reported, never executed:** Show `{candidates_lint}` after the other groups, under "Contradictions and stale claims in knowledge/", each finding with its 2 cited passages and the command to fix it by hand, `/mark-read {path} {correction}`. Lint findings never enter `{validated_actions}`.
+
 **The prune group is reported, never executed.** There is no `/prune` skill, and
 this one does not delete: `SKILL.md` states it orchestrates and never writes
 into the workspace, and a deletion is the most destructive write there is.
@@ -70,11 +72,15 @@ Say plainly that wiring the note in is the other outcome, and usually the better
 one: an unlinked note is often not worthless, just never connected. Offer that
 first. The owner deletes, or does not; this skill's job ends at showing the list.
 
-### 2. Report mode, write and stop
+### 2. Monthly digest (only when `-w 30` and `reading_profile.digest` is `monthly`)
+
+Read `.sb-config.json`. When `reading_profile.digest` is `monthly` and `{window_days}` is 30, add to the report a section "What your second brain learned this month": the knowledge notes created in the window, found from the operations log by date (one `grep '^- \[{YYYY-MM}-' log/{YYYY-MM}.md` per month the window covers, never the whole file), leaving out the `mark-read` lines. Render it with the rules of `.claude/skills/references/reading-profile.md`, the same as the weekly digest. With any other `digest` value, add nothing, the weekly review carries the digest or one line pointing to it. In report mode, the section goes into the report file too.
+
+### 2a. Report mode, write and stop
 
 **If `{report_mode}` = true**:
 
-Write the full report above (plain markdown, no box-drawing characters) to `atlas/reviews/{YYYY-MM-DD}-review.md` with frontmatter `type: note`, `note_type: summary`, `title: Curation review {YYYY-MM-DD}`, plus a closing line: "Report generated in scheduled mode. Run /review-knowledge -w {window_days} to review and execute these suggestions." Then print the file path and STOP; steps 3 and 03 do not run. If a report already exists for today, overwrite it (same-day reruns supersede).
+Write the full report above (plain markdown, no box-drawing characters), with the monthly digest section when step 2 added one, to `atlas/reviews/{YYYY-MM-DD}-review.md` with frontmatter `type: note`, `note_type: summary`, `title: Curation review {YYYY-MM-DD}`, plus a closing line: "Report generated in scheduled mode. Run /review-knowledge -w {window_days} to review and execute these suggestions." Then log the run, `python3 -I basic-memory/scripts/log_event.py --skill review-knowledge --action "curation report" --path atlas/reviews/{YYYY-MM-DD}-review.md`, print the file path and STOP, steps 3 and 03 do not run. If a report already exists for today, overwrite it (same-day reruns supersede).
 
 ### 2bis. Auto mode, direct execution
 
@@ -174,6 +180,8 @@ options:
     description: "Exit without executing anything, just the review log"
 ```
 
+On "Cancel everything", log the run with `--action "curation, 0 actions validated"` and exit.
+
 ### 6. Prepare the review log (optional)
 
 If the user wants traceability, offer to create a log:
@@ -197,7 +205,7 @@ status: archived
 # Curation Review, {YYYY-MM-DD}
 
 ## Context
-{Weekly|Monthly} review via `/review-knowledge`. Scope: {scope}. Thresholds: {min_inactive_months}mo / 3+ occurrences / 10+ notes.
+Monthly curation via `/review-knowledge`. Scope: {scope}. Thresholds: {min_inactive_months}mo / 3+ occurrences / 10+ notes.
 
 ## Validated actions
 - Distill: {N validated} ({list})

@@ -197,6 +197,7 @@ partner: {Canonical partner name}  # only if category=partner
 created: {YYYY-MM-DD}
 last_updated: {YYYY-MM-DD}
 status: active
+intensity: focus
 owner: {Owner Name}
 topics: [topic-slug, other-topic-slug]   # real slugs from atlas/topics/, not invented ones
 ---

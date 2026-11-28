@@ -71,6 +71,8 @@ Before answering any question about an entity, a project, or past work:
 
 **NEVER** invent context. When the user mentions a name or asks "what did we do for X", always search local files before responding.
 
+**File good answers back:** When an answer draws on 3 notes or more, offer to save it, so the exploration is not lost with the conversation (Andrej Karpathy's LLM wiki files its query answers back as pages). On "yes", write it to `inbox/YYYY-MM-DD-note-{slug}.md` with `type: note`, `note_type: summary`, `written_by: agent`, the notes it drew on in `## Relations` each with its reason, and log the write. It waits in the inbox like any agent material.
+
 ## File organization: three zones
 
 | Zone | Purpose |
@@ -115,7 +117,7 @@ Unused zones may have been pruned by `/sb-init` depending on the profile; trust 
 - `sources/clients/{client}/{project}/...` ✅
 - `sources/clients/{client}/file.md` ❌ FORBIDDEN (except `AGENTS.md`)
 
-This rule governs **entity** roots. `sources/internal/` is a zone root, not an entity, and it holds exactly two zone-level files by design: `CONTEXT.md` (the business context) and `second-brain-charter.md` (written by `/sb-init`). Everything else filed under `sources/internal/` goes in a project folder like any other zone.
+This rule governs **entity** roots. `sources/internal/` is a zone root, not an entity, and it holds exactly three zone-level files by design: `CONTEXT.md` (the business context), `second-brain-charter.md` (written by `/sb-init`), and `favorite-problems.md` (the owner's open questions, optional). Everything else filed under `sources/internal/` goes in a project folder like any other zone.
 
 When a skill produces a deliverable, follow `.claude/skills/references/save-conventions.md` for path resolution, subfolder mapping, and naming.
 
@@ -147,7 +149,7 @@ The second brain is maintained, not built once. Four skills form the curation cy
 
 | Skill | Role | Trigger |
 |---|---|---|
-| `/review-knowledge` | Scan and propose distill / archive / moc actions | Weekly (`-w 7`) or monthly (`-w 30`) review |
+| `/review-knowledge` | Scan and propose distill / archive / moc actions, lint knowledge/, random revisit | Monthly curation (`-w 30`) |
 | `/to-knowledge` | Promote a recurring pattern from `sources/` to `knowledge/` | Third repetition of a topic |
 | `/to-map` | Create a Map of Content in `atlas/maps/` | Dense topic, 10+ notes |
 | `/archive-project` | Move a dead project to `archives/` via `git mv` | `status: done` or `cancelled` for 6+ months |
@@ -158,6 +160,8 @@ Knowledge is written by agents so that nothing is lost, and it is only worth som
 |---|---|
 | `/to-reading` | Show a note, a folder, or the week's new knowledge in the owner's reading profile, never changing the note |
 | `/mark-read` | Record that the owner read a note (`owner_reviewed`), apply their corrections, adjust the reading profile |
+
+The weekly ritual is `/weekly-review`: Get Clear, Get Current, Get Creative, at most 4 questions to the owner. `/today` writes a morning briefing into the day's journal entry. `/review-knowledge -w 30` is the monthly curation.
 
 The reading profile lives in `.sb-config.json` (`reading_profile`). Its interview and rendering rules are in `.claude/skills/references/reading-profile.md`. When you present a knowledge note to the owner, follow those rules.
 

@@ -9,6 +9,8 @@ schema:
   blocker?(array): string, "what is blocking, and what would unblock it"
   decision?(array): string, "decision taken during the session"
   open-question?(array): string, "question raised and left unanswered"
+  waiting?(array): string, "what someone else owes, with the person and the date it was asked"
+  someday?(array): string, "what the owner chose not to do now, kept so it is not lost"
   about?: ProjectBrief, "project worked on"
   continues?: Session, "previous session on the same thread"
   client?: ClientContext, "client involved if client-scoped"
@@ -61,7 +63,7 @@ Basic Memory filters by the `type:` field, through `note_types` in `bm_search`. 
 ## Difference from other types
 
 - A `meeting` records what several people said to each other. A `session` records what one person, or one person and their agent, actually got done.
-- A `note` with `note_type: checkpoint` is a status point on a project, written when it is useful. A `session` is written at the end of a session, every time, and always carries a `[next]`.
+- A `note` with `note_type: checkpoint` is a status point on a project, written when it is useful. A `session` is written at the end of a session, every time, and always carries a `[next]`, a `[waiting]` or a `[someday]` item unless it closes the thread.
 - A `project-brief` holds the durable objective. A `session` holds the perishable state.
 
 ## Expected observations
@@ -71,6 +73,8 @@ Basic Memory filters by the `type:` field, through `note_types` in `bm_search`. 
 - `[blocker]` what is blocking, and what would unblock it
 - `[decision]` decision taken during the session
 - `[open-question]` question raised and left unanswered
+- `[waiting]` what someone else owes: `[[Person]] what, asked YYYY-MM-DD`. The weekly review lists them by age
+- `[someday]` what the owner chose not to do now. The weekly review brings back 3 at most, with one question
 
 ## Typed relations in the frontmatter
 
@@ -80,7 +84,7 @@ Basic Memory filters by the `type:` field, through `note_types` in `bm_search`. 
 
 ## Status values
 
-- `open`, the thread is alive, `[next]` items remain
+- `open`, the thread is alive, `[next]`, `[waiting]` or `[someday]` items remain
 - `closed`, the thread is finished, nothing is waiting
 
 `open` is the useful default: it makes every unfinished thread listable in one query.

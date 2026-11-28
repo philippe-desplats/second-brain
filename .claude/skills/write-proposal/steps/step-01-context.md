@@ -33,6 +33,12 @@ Read `sources/internal/CONTEXT.md` and extract into `{offer_context}`:
 
 **If `sources/internal/CONTEXT.md` does not exist or has no pricing:** note it. Leave `{offer_context}.pricing` empty and carry on. The investment section in step 2 will use a marked placeholder and prompt the owner to fill this file.
 
+### 1b. Offer the reusable packets
+
+Look in `knowledge/business/` for notes with `reusable: true`, and in `sources/internal/` for deliverables with `reusable: true`, whose topics or titles match the need. List the matches with one line each, and ask which to start from in the grouped question batch of section 4, never as a separate question (see `AGENTS.md`, Asking the owner). Tiago Forte calls them intermediate packets: starting from them is starting from abundance rather than a blank page.
+
+A reusable part found in another client's folder is never copied into this proposal, even rephrased. Offer instead to distill an anonymized version into `knowledge/business/` with `/to-knowledge` first. Store the chosen ones as `{packets}`, empty when there is no match or the owner starts from scratch.
+
 ### 2. Load the entity context
 
 Read the entity `AGENTS.md` at `sources/{entity_zone}/{entity_slug}/AGENTS.md` when it exists. Extract relationship history, past projects, technical stack, contacts, and the communication preferences. Store as `{entity_context}`. Resolve `{language}` from the entity `language:`, falling back to the working language in the root profile block.
@@ -49,14 +55,15 @@ Establish `{voice_sample}` from the best available source, in order:
 
 ### 4. Interview for scope
 
-Compare `{need}` against `{offer_context}`. Ask only for what is missing, in a single grouped set of questions. The scope fields:
+Compare `{need}` against `{offer_context}`. Ask only for what is missing, in a single grouped set of questions that also carries the packets question from section 1b when there are matches. The scope fields:
 
 - **Objectives:** what outcome the entity wants.
 - **Deliverables:** the concrete things produced.
 - **Timeline:** a target window or constraints.
+- **Starting packets:** which of the reusable packets found in 1b to start from, or none.
 - **Budget range:** any figure or bracket the entity mentioned. Do not push, record what is known and leave the rest to the placeholder.
 
-Ask the owner for the gaps. Store answers in `{scope}`.
+Ask the owner for the gaps. Store answers in `{scope}`, and the packets choice in `{packets}`.
 
 ### 5. Validate
 
@@ -109,7 +116,7 @@ If information is missing, collect it, update the state, re-present.
 - ❌ Inventing a service, a price, or entity history
 - ❌ Skipping the internal context file
 - ❌ Writing proposal content
-- ❌ Asking scattered questions instead of one grouped set
+- ❌ Asking scattered questions instead of one grouped set, the packets question included
 
 ## NEXT STEP:
 

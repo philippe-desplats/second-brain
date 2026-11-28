@@ -75,6 +75,7 @@ settings:
     commit_sha?: string, "commit SHA if deliverable_type is code"
     implements?: Strategy, "strategy implemented"
     succeeds?: Deliverable, "previous deliverable in a sequence"
+    reusable?: boolean, "a part worth reusing in later work, offered by /write-proposal as a starting packet, searched in sources/internal/ deliverables, and for another client only once anonymized into knowledge/business/"
 ---
 
 # Schema, Deliverable

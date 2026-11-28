@@ -1,0 +1,29 @@
+filters:
+  and:
+    - note.type == "person"
+    - note.cadence
+properties:
+  note.name:
+    displayName: Person
+  note.last_contact:
+    displayName: Last contact
+  note.last_contact_source:
+    displayName: Source
+  note.cadence:
+    displayName: Cadence (weeks)
+  note.works_at:
+    displayName: Works at
+views:
+  - type: table
+    name: People to get back to
+    order:
+      - name
+      - last_contact
+      - cadence
+      - last_contact_source
+      - works_at
+    sort:
+      - property: last_contact
+        direction: ASC
+      - property: name
+        direction: ASC

@@ -32,13 +32,15 @@ Never fabricate activity to fill a quiet period. An empty week reported as empty
 
 The complete checklist is what makes people quit. Every review skill must have a bounded mode that covers less ground on purpose, and it must be reachable without reading the documentation.
 
-`review-knowledge` has `-only` and `-s` to narrow the scan, and `-w` to shorten the window. `weekly-review` has `-p` for the period. If a new review skill has no way to run a smaller pass, it is not finished.
+`review-knowledge` has `-only` and `-s` to narrow the scan, and `-w` to shorten the window. `weekly-review` has `-p` for the period and `-q` as the smaller version (only Next week and what the second brain learned). If a new review skill has no way to run a smaller pass, it is not finished.
 
 ### 4. It looks forward, not only back
 
 An audit of the past is a chore. A review that ends on "what does this mean for next week" pays part of its cost immediately, which is the only lever available against the intertemporal trade described above.
 
 `weekly-review` ends on a "Next week" section. `wrap-up` writes `[next]` observations and cross-checks the previous session's. `review-knowledge` produces actions to take rather than a description of the state.
+
+`/today` is not a ritual. It is a morning briefing that reads what is already written and asks nothing, so it carries none of these constraints.
 
 ## What this does not license
 

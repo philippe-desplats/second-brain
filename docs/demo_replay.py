@@ -202,7 +202,7 @@ def main() -> None:
     say("  ┌────────────────┬──────────────────────────────────────────┐")
     say("  │ First note     │ sources/clients/acme/consulting/emails/  │")
     say("  │ Semantic search│ Basic Memory wired, project: my-brain    │")
-    say("  │ Weekly ritual  │ friday, /review-knowledge -w 7           │")
+    say("  │ Weekly ritual  │ friday, /weekly-review                   │")
     say("  └────────────────┴──────────────────────────────────────────┘")
     print()
     claude(

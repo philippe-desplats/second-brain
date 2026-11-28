@@ -9,6 +9,7 @@ schema:
   decision?(array): string, "structuring decision"
   risk?(array): string, "identified risk"
   kpi?(array): string, "success indicator"
+  problem?(array): string, "favorite problem, as slug: question, in sources/internal/favorite-problems.md"
   for?: Entity, "beneficiary entity"
   produces?(array): Deliverable, "expected deliverable"
   client?: ClientContext, "client involved if client scope"
@@ -63,6 +64,7 @@ Usable in every workspace zone: project plan, shared roadmap, product roadmap, l
 - `[decision]` structuring decision
 - `[risk]` identified risk
 - `[kpi]` success indicator
+- `[problem]` a favorite problem, `slug: question`, used in `sources/internal/favorite-problems.md`. Captured notes that feed it carry the tag `problem/{slug}`
 
 ## Typed relations in the frontmatter
 

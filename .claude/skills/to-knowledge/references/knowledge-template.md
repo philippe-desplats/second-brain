@@ -46,8 +46,8 @@ _Distilled from {N} occurrences ({start date} -> {end date})._
 
 ## Relations
 
-- about [[Main topic]]
-- distilled_from [[Source 1]]
+- about [[Main topic]] (why this topic)
+- distilled_from [[Source 1]] (what this source shows)
 ```
 
 ## Playbook (knowledge/{ops|business}/playbook-{slug}.md)
@@ -105,8 +105,8 @@ _Distilled from {N} real executions._
 
 ## Relations
 
-- about [[Matching service]]
-- distilled_from [[Source 1]]
+- about [[Matching service]] (the service this applies to)
+- distilled_from [[Source 1]] (what this source shows)
 ```
 
 ## Guide (knowledge/{ops|tech|business}/guide-{slug}.md)
@@ -156,8 +156,8 @@ _Synthesis from {N} sources._
 
 ## Relations
 
-- about [[Main topic]]
-- distilled_from [[Source 1]]
+- about [[Main topic]] (why this topic)
+- distilled_from [[Source 1]] (what this source shows)
 ```
 
 ## Runbook (knowledge/{ops|tech}/runbook-{slug}.md)
@@ -229,8 +229,8 @@ _Distilled from {N} real interventions._
 
 ## Relations
 
-- about [[Technical topic]]
-- distilled_from [[Incident 1]]
+- about [[Technical topic]] (why this topic)
+- distilled_from [[Incident 1]] (what happened that this runbook answers)
 ```
 
 ## Decision (knowledge/{ops|tech|business}/decision-{slug}.md)
@@ -244,6 +244,9 @@ subtype: decision
 status: active
 date: YYYY-MM-DD
 topics: [topic1, topic2]
+confidence: medium
+expected_outcome: {what should happen if this decision is right}
+review_on: {YYYY-MM-DD, by default 6 months after date}
 ---
 
 # Decision, {Subject}
@@ -291,7 +294,7 @@ _ADR-style, decided on {date}._
 
 ## Re-evaluation criteria
 
-{When to reconsider this decision}
+{When to reconsider this decision}. Review on {review_on}: compare what happened with the expected outcome.
 
 ## Sources
 
@@ -300,7 +303,7 @@ _ADR-style, decided on {date}._
 
 ## Relations
 
-- about [[Main topic]]
-- distilled_from [[Source 1]]
-- supersedes [[Previous decision]] (if applicable)
+- about [[Main topic]] (why this topic)
+- distilled_from [[Source 1]] (what this source shows)
+- supersedes [[Previous decision]] (what changed since, if applicable)
 ```

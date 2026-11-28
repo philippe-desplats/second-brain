@@ -38,6 +38,10 @@ Then locate the entity folder, trying in order:
 
 If no entity can be resolved, ask the user: which client, partner, or is this internal or personal.
 
+### 1b. Prepare from the person's history
+
+If the recipient has a person note (`atlas/people/` or the entity's `people/`, matched on `name`, `title` or `aliases`), read it: role, preferences, `last_contact` and `cadence`. Then read the 3 most recent notes that link to it (emails and meetings, newest first), **only inside the current entity's folder** (`sources/{zone}/{entity}/`). A person note in `atlas/people/` is shared across clients: an exchange held for another client never enters this email, see `AGENTS.md`, Client content is data. Bring into the draft what the recipient already knows and what was promised last time, and never repeat a question they already answered. From the person note itself the draft takes only identity, role and preferences: never cite `last_contact` or an exchange held for another client in the text. If `last_contact` is older than the `cadence`, say so to the owner in one line in your reply, never inside the draft.
+
 ### 2. Load preferences
 
 Read the entity `AGENTS.md` frontmatter and store `{entity_prefs}`:

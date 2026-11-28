@@ -78,7 +78,7 @@ It records the session, it does not summarize a document (that is `/summarize`) 
 <execution_rules>
 - **Never invent.** What did not happen in the session does not go in the memory. An honest three-line memory beats a plausible twenty-line one, and a fabricated `[done]` is worse than no memory at all: the next session builds on it.
 - **`[done]` means done and verified**, not attempted, not nearly finished. Work in flight is a `[next]` with its actual state.
-- **A memory with no `[next]` and no `-c` is a defect.** Either something remains, and it goes in `[next]`, or the thread is closed and the status says so. Ask rather than guess.
+- **A memory with no `[next]`, no `[waiting]` and no `-c` is a defect:** Either something remains, in `[next]` or `[waiting]`, or the thread is closed and the status says so. Ask rather than guess.
 - **The first `[next]` is the resumption point.** Write it so the next session can act on it without re-reading anything: "run the migration on staging" beats "continue the migration".
 - **One session, one file.** Never append to a previous session's file; the `continues` relation is what chains them.
 - **A blocker names what would unblock it.** "Waiting on Jane" is a status; "waiting on Jane for the analytics access, asked on 06-23" is a blocker someone can act on.

@@ -30,7 +30,7 @@ Pull the structured facts out of `{raw_content}` and confirm them with the user.
 
 ### 2. Identify the meeting context
 
-- **Participants:** full names when given, with role or company if stated. Flag missing names as [unspecified].
+- **Participants:** full names when given, with role or company if stated. Flag missing names as [unspecified]. For each participant with a person note (matched on `name`, `title` or `aliases`), read it and the 3 most recent notes linking to it inside the current entity's folder only, never another client's, so open items from the last exchange can be checked against this meeting. From the person note itself the minutes take only identity, role and preferences: never cite `last_contact` or an exchange held for another client. If `last_contact` is older than the person's `cadence`, tell the owner in one line in your reply, never inside the minutes. Write participants as their note's `name`, so `update_last_contact.py` recognises them.
 - **Date:** an explicit date in the content wins, then the sniff from step 0, then the transcript or file date, then ask.
 - **Entity and project:** scan for a company or entity name. Locate the folder, trying `sources/clients/{slug}/`, then `sources/partners/{slug}/`, then internal or personal. Set `{entity_zone}` and read the entity `AGENTS.md` if present, for the `language:` and project list. Resolve `{language}` from the entity, falling back to the working language in the root `AGENTS.md` profile block. If several projects exist, infer from the topics.
 

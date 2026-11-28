@@ -433,6 +433,14 @@ class Edit(unittest.TestCase):
 
 
 class RenderScalar(unittest.TestCase):
+    def test_int_and_bool_values_render_bare(self):
+        self.assertEqual(F.render_scalar(4), "4")
+        self.assertEqual(F.render_scalar(True), "true")
+        self.assertEqual(F.render_scalar(False), "false")
+
+    def test_numeric_string_stays_quoted(self):
+        self.assertEqual(F.render_scalar("4"), '"4"')
+
     PLAIN = ["Globex", "Jane Doe", "it's done", "The \"Fast\" Track", "a:b", "a#b",
              "Réunion à Noël", "C:\\path", "100%", "plan for Q3", "2026 plan",
              "yes please", "v1.2.3-beta"]

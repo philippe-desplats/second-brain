@@ -46,5 +46,5 @@ A repeatable five-step sequence to take a new client from signed to productive w
 
 ## Relations
 
-- distilled_from [[Globex Website Redesign Kickoff]]
-- about [[Client Onboarding]]
+- distilled_from [[Globex Website Redesign Kickoff]] (the kickoff where the onboarding steps were first written down)
+- about [[Client Onboarding]] (the topic this playbook serves)

@@ -19,6 +19,14 @@ next_step: steps/step-02-report.md
 
 **Criterion**: a topic or slug appears in 3+ source notes but 0 or 1 time in `knowledge/`.
 
+**Lessons first**: the `[lesson]` observations of `note_type: retrospective` notes are read before anything else, in `sources/` AND `archives/`, since a project archived after its post-mortem keeps its lesson there:
+
+```bash
+grep -rl "^note_type: retrospective" --include="*.md" sources/ archives/ 2>/dev/null
+```
+
+ A lesson that recurs across 2 retrospectives or more is a candidate even below the 3-note threshold, since each one is already a distilled judgement of the owner.
+
 ```bash
 # Most represented topics in sources/
 grep -rh "^topics:" --include="*.md" sources/ 2>/dev/null \
@@ -105,6 +113,8 @@ Add to `{candidates_archive}`:
 
 **Additional filter**: if the entity has a `status: active` in its frontmatter, lower the score by 50% (explicit intent to keep it active).
 
+**Intensity** (project briefs): a project with `intensity: focus` or `ongoing` is never an archive candidate, whatever its inactivity, since the owner says it is in use. A project with `intensity: sleeping` gets its score raised by 50%, since the owner already parked it.
+
 ### 3. Scan `/to-map` candidates (dense topics without a MOC)
 
 **Criterion**: a topic present in 10+ notes but without `atlas/maps/MOC-{slug}.md`.
@@ -164,11 +174,21 @@ Add to `{candidates_moc}` (category "update"):
 }
 ```
 
+### 4b. Semantic lint (if `{only_filter}` includes `lint`)
+
+Andrej Karpathy's "lint" pass for an LLM-maintained wiki, scoped to `knowledge/`. Group the notes of `knowledge/` by shared `topics:` slugs and read each group, at most 10 notes per group and 5 groups per run, the groups with the most recent changes first. Look for:
+
+- **Contradictions:** 2 notes that state incompatible things about the same subject.
+- **Superseded claims:** a claim that a more recent note or source in `sources/` contradicts or updates.
+- **Concepts without a page:** a term used as a key idea in 3 notes or more with no note, topic or MOC of its own.
+
+Each finding cites the 2 passages, file and line, verbatim. Store `{candidates_lint}`. This group is reported, never executed: fixing a contradiction is the owner's call, through `/mark-read` on the note to correct.
+
 ### 5. Sort by descending score
 
 For each list, sort by descending `score`. The most "obvious" candidates rise to the top.
 
-### Pruning candidates (if the maintenance scripts are present, and `{only_filter}` includes `prune`)
+### 5b. Pruning candidates (if the maintenance scripts are present, and `{only_filter}` includes `prune`)
 
 Accumulation is the failure mode this whole review exists to fight, and deletion is the only operation that reduces it. Collect the candidates, never act on them here:
 
@@ -186,6 +206,8 @@ Store the 4 lists in the state variables:
 - `{candidates_moc}`
 - `{candidates_prune}`
 
+Also store `{candidates_lint}` (section 4b) and count its findings in the synthesis, so a vault whose only findings are lint is not reported as clean.
+
 Present a minimal summary in step-01 (the detail is in step-02):
 
 ```
@@ -194,18 +216,19 @@ Curation scan complete:
 - {N2} archive candidates detected
 - {N3} MOC candidates detected (new or update)
 - {N4} pruning candidates detected
+- {N5} lint findings (reported, never executed)
 
-Total: {N1 + N2 + N3 + N4} suggested actions.
+Total: {N1 + N2 + N3 + N4 + N5} suggested actions or findings.
 ```
 
-If total = 0 (all four counts, a vault full of pruning candidates is not a clean vault):
+If total = 0 (all five counts, a vault full of pruning candidates or lint findings is not a clean vault):
 
 ```
 Clean workspace, no curation action needed right now.
 Keep enriching, I will come back at the next review.
 ```
 
-And exit without calling step-02.
+Log the run (`python3 -I basic-memory/scripts/log_event.py --skill review-knowledge --action "curation, 0 actions validated"`), then exit without calling step-02.
 
 ---
 
@@ -224,6 +247,24 @@ And exit without calling step-02.
 
 ---
 
+### 7. Random revisit (only with `-revisit`)
+
+Steph Ango walks his vault at random every few months to create the links he missed. Run:
+
+```bash
+python3 -I basic-memory/scripts/random_revisit.py -n {revisit_n}
+```
+
+For each note drawn, read it, then ask the owner one question per drawn note (see `AGENTS.md`, Asking the owner), multi-select, with at most 3 link proposals plus the option "none". A proposal is a link from the drawn note to an existing note that it should cite, each with its reason. Targets are limited to notes under `knowledge/` and `atlas/topics/`.
+
+Write only the links the owner keeps, and only into the drawn note, in its `## Relations` section, each with its reason, as:
+
+```markdown
+- {relation} [[{Target}]] ({reason})
+```
+
+`{relation}`, `{Target}` and `{reason}` are placeholders: replace each with the real relation word from the schema (`about`, `relates_to`, `distilled_from`), the exact `title:` of the target note and the one-line reason, never copy the braces or the words literally. Then log `--skill review-knowledge --action "revisit, {n} links kept"`, also when `{n}` is 0. Besides the links of a revisit, this skill writes nothing into notes itself. A revisit run ends here: do not load step-02.
+
 ## NEXT STEP:
 
-Load `./step-02-report.md`
+Load `./step-02-report.md`, except after a revisit run (section 7), which ends in this step.

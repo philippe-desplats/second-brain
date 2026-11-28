@@ -37,6 +37,14 @@ If `{entity_override}` is set, verify `sources/*/{entity_override}/` exists and 
 4. One confident match → propose it. Several or none → ask the owner, listing the top candidates plus "internal", "personal", and "new entity".
 5. **New entity path**: if the content concerns an entity with no folder, offer to create `sources/{zone}/{slug}/` and its `AGENTS.md` from `templates/entity-AGENTS-template.md` (minimal interview: tone, addressing, language). This happens in step-02 as part of the write plan, not here.
 
+### 2a. Short learning
+
+When the type is `note` and the owner says "TIL" or "today I learned", or the content is a short learning in their own words, set `note_type: til` in the frontmatter. Any other note keeps the `note_type` that fits it.
+
+### 2b. Match the favorite problems
+
+If `sources/internal/favorite-problems.md` exists, read its `[problem]` observations (`slug: question`). When the content clearly bears on one of these questions, add `problem/{slug}` to the note's `tags`, only if the target type declares `tags` in its schema, and say which problem it fed in the classification card. A weak or doubtful match adds nothing: Tiago Forte tests every new input against his problems, he does not file everything under them.
+
 ### 3. Resolve the project
 
 ```bash

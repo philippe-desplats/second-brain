@@ -1,18 +1,18 @@
 ---
 name: review-knowledge
-description: Weekly or monthly workspace review. Automatically detects candidates for `/to-knowledge` (recurring patterns not yet distilled), `/archive-project` (dormant entities), and `/to-map` (dense topics without a MOC). Presents a report grouped by action and lets the user trigger each skill through interactive validation. Aligned with the periodic curation ritual ("what did I learn this week that deserves distillation, archiving, or mapping?"). NEVER writes files directly; it is a suggestion orchestrator, not an autonomous executor. Use for a weekly review (end of week), a monthly review (first of the month), or after an intense writing period.
-allowed-tools: Bash Read Write Edit Glob Grep AskUserQuestion TaskCreate TaskUpdate Skill
+description: Monthly curation of the workspace. Automatically detects candidates for `/to-knowledge` (recurring patterns not yet distilled), `/archive-project` (dormant entities), and `/to-map` (dense topics without a MOC). Presents a report grouped by action and lets the user trigger each skill through interactive validation. Aligned with the periodic curation ritual ("what did I learn this week that deserves distillation, archiving, or mapping?"). It never writes files directly, apart from the links kept in a random revisit, and it orchestrates suggestions rather than executing them on its own. Use for the monthly curation (first of the month), after an intense writing period, or for a random revisit. The weekly review is /weekly-review.
+allowed-tools: Bash Read Write Edit Glob Grep
 ---
 
 ## Arguments
 
-`/review-knowledge [-s scope] [-w window] [-min N] [-only distill|archive|moc] [-r report-only] [-a auto]`
+`/review-knowledge [-s scope] [-w window] [-min N] [-only distill|archive|moc|lint] [-revisit N] [-r report-only] [-a auto]`
 
 Flags, input and examples are detailed below.
 
 Questions to the owner follow `AGENTS.md`, Asking the owner.
 
-After the last write of a run, add one line to the operations log with `--skill review-knowledge`, see `AGENTS.md`, Logging writes. Only the report-only mode (`-r`) writes, and only it logs.
+After the last write of a run, add one line to the operations log with `--skill review-knowledge`, see `AGENTS.md`, Logging writes. Every run logs one line at its end, even when nothing was validated: `--action "curation, {n} actions validated"`, the report-only mode (`-r`) with its report path, a revisit with `--action "revisit, {n} links kept"`. `/weekly-review` reads these lines to know when the last curation and the last revisit ran.
 
 <objective>
 Periodically scan the workspace to identify curation opportunities: distilling recurring patterns into `knowledge/`, archiving dormant entities into `archives/`, and creating MOCs for dense, unmapped topics. Present a grouped report to the user and trigger the matching skills (`/to-knowledge`, `/archive-project`, `/to-map`) based on their validation.
@@ -30,12 +30,14 @@ Out of scope: writing or moving files directly; that is the job of the delegated
 /review-knowledge                                          # full review, full workspace scope
 /review-knowledge -s clients                               # scope only clients (archive candidates mostly)
 /review-knowledge -s knowledge                             # scope distillation (recurring patterns)
-/review-knowledge -w 7                                     # 7-day window (weekly review)
-/review-knowledge -w 30                                    # 30-day window (monthly review)
+/review-knowledge -w 30                                    # monthly curation, includes the semantic lint
+/review-knowledge -w 7                                     # short window
 /review-knowledge -only distill                            # only distill candidates
 /review-knowledge -only archive -min 12                    # archive candidates inactive > 12 months
 /review-knowledge -a                                       # auto mode, execute without confirmation (discouraged)
 /review-knowledge -w 7 -r                                  # report-only: write the report to atlas/reviews/, no questions
+/review-knowledge -only lint                               # contradictions and stale claims in knowledge/, report only
+/review-knowledge -revisit 10                              # draw 10 random notes and propose links (default 5)
 ```
 
 </quick_start>
@@ -47,7 +49,8 @@ Out of scope: writing or moving files directly; that is the job of the delegated
 | `-s` | `--scope` | Scan scope: `full` (default), any zone kept in the `zones` array of `.sb-config.json` (`clients`, `partners`, `internal`, `personal`), plus `knowledge` and `topics` |
 | `-w` | `--window` | Time window in days to detect "recent" (default: 30) |
 | `-min` | `--min-inactive` | Months of inactivity to qualify a dormant entity (default: 6) |
-| `-only` | `--only` | Filter suggestion type: `distill`, `archive`, `moc`, `prune`, or a comma-separated combination |
+| `-only` | `--only` | Filter suggestion type: `distill`, `archive`, `moc`, `prune`, `lint`, or a comma-separated combination. `lint` is included by default when the window is 30 days or more |
+| `-revisit` | `--revisit` | Random revisit: draw N notes (default 5) and propose missing links, the owner picks. Runs alone, the other scans are skipped. Refused with `-r` or `-a` |
 | `-r` | `--report` | Report-only: scan and write the report to `atlas/reviews/{date}-review.md`, no questions, no delegation. Safe for headless scheduled runs. Exclusive with `-a` |
 | `-a` | `--auto` | Skip confirmations, execute all suggestions (discouraged outside tests) |
 
@@ -81,10 +84,12 @@ Out of scope: writing or moving files directly; that is the job of the delegated
 | `{only_filter}` | list | step-00 |
 | `{auto_mode}` | boolean | step-00 |
 | `{report_mode}` | boolean | step-00 |
+| `{revisit_n}` | number or null | step-00 (null unless `-revisit` is set) |
 | `{candidates_distill}` | list of dicts | step-01 |
 | `{candidates_archive}` | list of dicts | step-01 |
 | `{candidates_moc}` | list of dicts | step-01 |
 | `{candidates_prune}` | list of dicts | step-01 |
+| `{candidates_lint}` | list of dicts | step-01 |
 | `{validated_actions}` | list | step-02 |
 | `{executed_actions}` | list | step-03 |
 

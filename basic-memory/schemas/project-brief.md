@@ -34,7 +34,13 @@ settings:
     - done
     - paused
     - rejected
+    - cancelled
     - archived
+    intensity?(enum):
+    - focus
+    - ongoing
+    - simmering
+    - sleeping
     owner?: Person, "main owner"
     depends_on?: ProjectBrief, "project this project depends on"
 ---
@@ -68,6 +74,17 @@ When a project has both, the `AGENTS.md` takes priority for agent instructions, 
 - **Community project** (community), metrics, onboarding, contacts
 - **Lightweight operational project** (automation-workflows), minimal structure
 - **Rejected project post mortem** (sunset-experiment), `status: rejected` + `[rejection-reason]` observation
+
+## Status and intensity
+
+`status` is the life cycle: `active`, `done`, `paused`, `rejected`, `cancelled`, `archived`. `intensity` says how much attention an active project gets this week, after Nick Milo's efforts:
+
+- `focus`, in focus now. The value is not `on`, which YAML reads as a boolean
+- `ongoing`, recurring work that never really ends
+- `simmering`, at the back of the mind, a step now and then
+- `sleeping`, parked, nothing expected
+
+`/start-project` sets `focus`. When more projects are `focus` than `focus_limit` in `.sb-config.json` (5 by default), `/weekly-review` proposes moving one to `simmering`. `/review-knowledge` never proposes archiving a `focus` or `ongoing` project, and ranks a `sleeping` one higher.
 
 ## Expected observations
 

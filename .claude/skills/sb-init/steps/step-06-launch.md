@@ -41,21 +41,29 @@ Materializes the five indexes `atlas/home.md` links to; re-run it after any writ
 
 Explain the single ritual:
 
-> "Once a week, run `/review-knowledge -w 7`. It scans what accumulated, and proposes what to distill into knowledge, what to archive, what deserves a map. You approve or reject each suggestion. That is the whole discipline; everything else follows from it."
+> "Once a week, run `/weekly-review`. In 15 to 30 minutes it clears your inbox, puts back in front of you what you are waiting for, who to get back to and which decisions are due, and shows what your second brain learned. Once a month, `/review-knowledge -w 30` proposes what to distill, archive or map. That is the whole discipline, everything else follows from it."
 
-Ask which day suits them, set `curation_ritual` in `.sb-config.json` (e.g. `"friday, /review-knowledge -w 7"`), and mirror a line in the AGENTS.md profile block: `Curation ritual: {day}, /review-knowledge -w 7`.
+Ask which day suits them, set `curation_ritual` in `.sb-config.json` (e.g. `"friday, /weekly-review"`), and mirror a line in the AGENTS.md profile block: `Curation ritual: {day}, /weekly-review`.
 
-Then offer to automate the REMINDER (optional, individual confirmation, same pattern as the Basic Memory reindex in step 5). The scheduled job never runs the assistant: it executes `basic-memory/scripts/curation_reminder.py`, which drops a reminder note in `inbox/` and fires an OS notification. The owner then opens their agent harness and runs `/review-knowledge -w 7` themselves (or asks for the `review-knowledge` skill by name where the harness has no slash commands) (`-r` if they just want the report file first).
+Then offer to automate the REMINDER (optional, individual confirmation, same pattern as the Basic Memory reindex in step 5). The scheduled job never runs the assistant: it executes `basic-memory/scripts/curation_reminder.py`, which drops a reminder note in `inbox/` and fires an OS notification. The owner then opens their agent harness and runs `/weekly-review` themselves (or asks for the `weekly-review` skill by name where the harness has no slash commands).
 
 ```bash
-python3 {workspace-path}/basic-memory/scripts/curation_reminder.py
+python3 -I "{workspace-path}/basic-memory/scripts/curation_reminder.py"
 ```
 
-- **macOS**: LaunchAgent `~/Library/LaunchAgents/com.{workspace-slug}.curate-reminder.plist` running the command above weekly on {day} at 09:00.
-- **Linux**: cron line `0 9 * * {day-number} python3 {workspace-path}/basic-memory/scripts/curation_reminder.py`.
-- **Windows**: `schtasks /create /tn "curate-reminder-{workspace-slug}" /tr "python {workspace-path}\basic-memory\scripts\curation_reminder.py" /sc weekly /d {DAY} /st 09:00`.
+- **macOS**: LaunchAgent `~/Library/LaunchAgents/com.{workspace-slug}.curate-reminder.plist` running the command above (with `python3 -I`) weekly on {day} at 09:00.
+- **Linux**: cron line `0 9 * * {day-number} python3 -I "{workspace-path}/basic-memory/scripts/curation_reminder.py"`.
+- **Windows**: `schtasks /create /tn "curate-reminder-{workspace-slug}" /tr "python -I \"{workspace-path}\basic-memory\scripts\curation_reminder.py\"" /sc weekly /d {DAY} /st 09:00`.
 
 Use the full python path from `which python3` (or `where python`) so the job survives PATH differences in scheduled contexts.
+
+If `sources/internal/favorite-problems.md` was written, offer a second, monthly job with `curation_reminder.py --problems`, one per scheduler, with job names ending in `-problems`:
+
+- **macOS**: LaunchAgent `~/Library/LaunchAgents/com.{workspace-slug}.curate-reminder-problems.plist` running `python3 -I "{workspace-path}/basic-memory/scripts/curation_reminder.py" --problems`, with `StartCalendarInterval` set to `Day` 1, `Hour` 9, `Minute` 0.
+- **Linux**: cron line `0 9 1 * * python3 -I "{workspace-path}/basic-memory/scripts/curation_reminder.py" --problems`.
+- **Windows**: `schtasks /create /tn "curate-reminder-{workspace-slug}-problems" /tr "python -I \"{workspace-path}\basic-memory\scripts\curation_reminder.py\" --problems" /sc monthly /d 1 /st 09:00`.
+
+The job leaves a note listing the problems and the material gathered for each, and invites the owner to ask the librarian for the watch.
 
 ### 4. Suggest the first commit
 
@@ -79,7 +87,7 @@ git add -A && git commit -m "chore: initialize second brain workspace"
 | First note | {path of the note filed in 1} |
 | Harnesses | {harnesses, or "none selected"} |
 | Basic Memory | {bm_project or "not used"} |
-| Ritual | {day}: /review-knowledge -w 7 |
+| Ritual | {day}: /weekly-review, and /review-knowledge -w 30 monthly |
 
 Where to go from here:
 - File things as they happen; when unsure, drop them in inbox/ (7-day rule).

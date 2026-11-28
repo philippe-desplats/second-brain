@@ -41,7 +41,7 @@ If a file exists, read it: its `[next]` items are the checklist this session was
 
 ### 4. Gather the state
 
-Read back the session and sort what happened into five buckets. Nothing goes in a bucket because it would look good there.
+Read back the session and sort what happened into seven buckets. Nothing goes in a bucket because it would look good there.
 
 | Bucket | What qualifies | What does not |
 |---|---|---|
@@ -50,12 +50,16 @@ Read back the session and sort what happened into five buckets. Nothing goes in 
 | `[blocker]` | what stops progress, plus what would release it | a status with no lever |
 | `[decision]` | an arbitration made, with what it rules out | an option that was merely discussed |
 | `[open-question]` | asked and unanswered | answered during the session |
+| `[waiting]` | something a named person owes, with the date it was asked: `[[Person]] what, asked YYYY-MM-DD` | a blocker nobody in particular can release |
+| `[someday]` | something the owner chose not to do now and wants to keep | a dropped item, which is said out loud and not kept |
 
 **`[blocker]` and `[open-question]` overlap constantly**, because most blockers are questions. Sort by consequence, not by grammar: if the answer is what unlocks the next step, it is a `[blocker]`; if the work continues either way, it is an `[open-question]`. Never write the same item twice.
 
+**A `[blocker]` that waits on a named person is a `[waiting]`:** Write it as `[waiting]` instead, with the person as a wiki-link and the date it was asked, so `/weekly-review` and `/today` can list what others owe by age. **`[someday]` is the owner's call**: only what the owner explicitly parks goes there, never an item the agent decides to defer.
+
 **When you cannot tell whether a carried item is still live, carry it.** Losing a real next step costs a thread; carrying a dead one costs a line someone deletes in two seconds.
 
-Cross-check against the previous session's `[next]` items: each one is either done (goes to `[done]`), still pending (carried into `[next]`), or dropped (say so, ideally as a `[decision]`). A carried item that silently disappears is how a thread rots.
+Cross-check against the previous session's `[next]` and `[waiting]` items (a `[waiting]` that was answered goes to `[done]`, one still pending stays a `[waiting]` with its original date, a `[someday]` is carried as a `[someday]` unless the owner drops it): each previous `[next]` is either done (goes to `[done]`), still pending (stays a `[next]`), or dropped (say so, ideally as a `[decision]`). A carried item that silently disappears is how a thread rots.
 
 Two things the carry-over must not do. **It must not resurrect a dead deadline**: when a carried item names a date that has passed, carry the item and say the date lapsed, rather than reprinting it as if it still held. And **it must not turn into an archive**: a project where several threads alternate accumulates `[next]` items the work has moved past, so drop those with a one-line reason instead of relisting them at every checkpoint. An item untouched because the session was about something else is still live and gets carried; an item nobody intends to do is dropped, out loud.
 
@@ -63,7 +67,7 @@ Append `{extra_note}` to the relevant bucket, or to the prose if it fits none.
 
 ### 5. Decide the status
 
-`closed` if `-c` was passed, or if there is genuinely nothing left. Otherwise `open`, which requires at least one `[next]`. If the state has no `[next]` and `-c` was not passed, ask; do not silently close a live thread.
+`closed` if `-c` was passed, or if there is genuinely nothing left. Otherwise `open`, which requires at least one `[next]`, `[waiting]` or `[someday]` item. If the state has none of them and `-c` was not passed, ask, and never silently close a live thread.
 
 ### 6. Show the scope card
 

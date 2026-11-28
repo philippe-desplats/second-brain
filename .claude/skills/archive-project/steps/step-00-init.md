@@ -14,6 +14,10 @@ next_step: steps/step-01-confirm.md
 
 ## EXECUTION SEQUENCE:
 
+### 0. Post-mortem only
+
+**If `--post-mortem-only {project path}` is given**: set `{post_mortem_only}` = true and `{source_path}` = the path. Verify that it is an existing folder and not a protected zone (`.claude/`, `basic-memory/`, `atlas/`, `knowledge/`, `inbox/`, `templates/`), otherwise fail. Skip sections 1 to 5 and the target checks, nothing will be moved. Load `./step-01-confirm.md` and run only its section 5b, whatever the inactivity, then stop. The flags `-f`, `-a`, `-t` and `--dry-run` do not apply.
+
 ### 1. Parse arguments
 
 - **First positional argument**: `{slug}` or `{slug}/{project}`

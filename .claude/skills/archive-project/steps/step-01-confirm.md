@@ -15,6 +15,8 @@ next_step: steps/step-02-move.md
 
 ## EXECUTION SEQUENCE:
 
+**If `{post_mortem_only}` = true**: skip sections 1 to 5 and 6, run only section 5b below, then stop. No inactivity check, no move, no later step. Section 5b stays in the normal archive flow as well.
+
 ### 1. Measure the last activity
 
 ```bash
@@ -79,6 +81,46 @@ If the entity has an `AGENTS.md` with `status:` in the frontmatter:
 
 - If `status: active`, alert: "The project is still marked active. Sure?"
 - If `status: done` or `status: cancelled` for a long time, OK.
+
+### 5b. Post-mortem before the move
+
+For a project folder (not a whole entity), look for a note with `note_type: retrospective` in it. If there is none, offer to write one before archiving, since a finished project is where a lesson is cheapest to write and most often lost:
+
+1. Compile the facts from the project's session notes, its brief and the operations log: goal, dates, what was delivered, what was dropped. Cite each source.
+2. Ask the owner (see `AGENTS.md`, Asking the owner) for 3 things only, in their words: what worked, what did not, and the one lesson to keep.
+3. Write `{project}/YYYY-MM-DD-note-post-mortem.md`:
+
+```markdown
+---
+title: "Post-mortem, {Project}"
+type: note
+schema_version: 1
+date: {YYYY-MM-DD}
+note_type: retrospective
+status: active
+written_by: agent
+---
+
+# Post-mortem, {Project}
+
+## Goals and outcome
+
+{the compiled facts, with their sources}
+
+## What worked
+
+{the owner's answer, verbatim}
+
+## What did not
+
+{the owner's answer, verbatim}
+
+## Lesson
+
+- [lesson] {the owner's lesson, verbatim}
+```
+
+The lesson is the first candidate `/review-knowledge` looks at for distillation. The owner may skip: archiving never waits on a post-mortem. Log the write: `python3 -I basic-memory/scripts/log_event.py --skill archive-project --action "post-mortem" --path {note path}`. In `{auto_mode}`, skip this section, except with `--post-mortem-only`, where the section is the whole run. With `--post-mortem-only`, a project that already has a retrospective note is reported as such and the run stops.
 
 ### 6. Final summary before move
 

@@ -7,6 +7,8 @@ properties:
     displayName: Project
   note.category:
     displayName: Category
+  note.intensity:
+    displayName: Intensity
   note.owner:
     displayName: Owner
   file.folder:
@@ -16,6 +18,7 @@ views:
     name: Active projects
     order:
       - title
+      - intensity
       - category
       - owner
       - file.folder
@@ -31,4 +34,13 @@ views:
       direction: ASC
     order:
       - title
+      - owner
+  - type: table
+    name: By intensity
+    groupBy:
+      property: intensity
+      direction: ASC
+    order:
+      - title
+      - category
       - owner

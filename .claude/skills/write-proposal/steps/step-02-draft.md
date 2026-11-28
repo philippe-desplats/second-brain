@@ -26,6 +26,8 @@ Write a complete proposal the entity could act on, self-audit it, refine it with
 
 ### 1. Draft the proposal
 
+Start from `{packets}` when the owner chose some: take their structure, wording and arguments as the base of the matching sections, then adapt them to this entity and `{scope}`. A packet is a starting point, never pasted as is. Never copy another client's material, and never carry over a name, a figure or a detail that identifies another client. With no packets, write from `{scope}` and `{entity_context}`.
+
 Follow this structure. Every section earns its place, no filler.
 
 ```markdown
@@ -173,6 +175,7 @@ Use `client:` or `partner:` to match `{entity_zone}`, not both.
 ## SUCCESS METRICS:
 
 - ✅ Proposal follows the structure, no filler
+- ✅ Chosen `{packets}` used as the base, adapted, nothing from another client
 - ✅ Pricing traces to the workspace, or the placeholder is used
 - ✅ No banned characters or patterns
 - ✅ User approved before saving

@@ -116,6 +116,16 @@ Write `atlas/reviews/{YYYY-MM-DD}-review.md` with:
 - Skipped actions with their reason
 - An empty "Learnings" section (to fill in manually)
 
+### 6b. Log the run
+
+Every run logs one line, even when nothing ran:
+
+```bash
+python3 -I basic-memory/scripts/log_event.py --skill review-knowledge --action "curation, {N success} actions validated" [--path {path}]
+```
+
+Add `--path` for the review log when one was written. `/weekly-review` reads this line to know when the last curation ran.
+
 ### 7. Final synthesis
 
 ```
@@ -138,7 +148,7 @@ Indexes regenerated. Basic Memory reindex clean.
 Next steps:
 - Check the local graph of the new MOCs in Obsidian
 - Fill in the "Learnings" section of the log if created
-- Re-run `/review-knowledge` in {window_days} days (or the next {weekly|monthly} review)
+- Re-run `/review-knowledge` in {window_days} days (or the next monthly curation)
 
 If some actions failed, run the matching skill manually to understand the blocker.
 ```

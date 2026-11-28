@@ -58,6 +58,7 @@ Broken pairs (managed_by without manages, etc.) corrupt the entity graph. Fix: a
 ### 4. Filing conventions (🔴)
 
 - Files at an entity root (forbidden except `AGENTS.md`, a `README.md` there is a finding too): `find sources/clients sources/partners -mindepth 2 -maxdepth 2 -type f ! -name 'AGENTS.md' ! -name '.gitkeep' 2>/dev/null`. `sources/internal/` is a zone root, not an entity, and is not checked here
+- Root of `sources/internal/`: it holds only `CONTEXT.md`, `second-brain-charter.md`, `favorite-problems.md`, `README.md` and `.gitkeep`, anything else is a finding: `find sources/internal -mindepth 1 -maxdepth 1 -type f ! -name 'CONTEXT.md' ! -name 'second-brain-charter.md' ! -name 'favorite-problems.md' ! -name 'README.md' ! -name '.gitkeep' 2>/dev/null`
 - Names not matching `YYYY-MM-DD-{type}-slug.md` in project folders (report count, list in verbose). Legacy files predating the convention are INFO, not CRITICAL.
 
 Fix: `git mv` to the conventional path/name; `/capture` files things correctly going forward.

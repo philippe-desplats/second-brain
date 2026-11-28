@@ -42,20 +42,23 @@ It writes what got done, what comes next and what is blocking into the project, 
 
 The daily journal is the lighter version of the same idea. If you use Obsidian, the calendar icon writes today's entry into `sources/personal/journal/` with the right frontmatter already in place. A title, a dash, and room to write: that is all it asks.
 
-## Day 7: first curation ritual
+## Day 7: first weekly review
 
 ```
-> /review-knowledge -w 7
+> /weekly-review
 ```
 
-It scans the week, and proposes what to distill, archive, or map. With one week of data it will mostly find nothing: that is fine. You are installing the ritual, not harvesting yet. Approve or reject each suggestion, nothing moves without you.
+It runs in 3 phases. Get Clear empties the inbox, Get Current puts back in front of you what you are waiting for, who to get back to and which decisions are due, Get Creative shows what your second brain learned and the ideas you parked. It asks you at most 4 questions. With one week of data most sections are empty: that is fine. You are installing the ritual, not harvesting yet. Short on time, `/weekly-review -q` keeps only next week and the digest.
 
-If you know you will forget, automate the reminder: `/sb-init` (step 6) can schedule `basic-memory/scripts/curation_reminder.py` weekly on macOS, Linux, or Windows. It drops a note in `inbox/` and fires a system notification; you then open an agent session and run `/review-knowledge -w 7` (or `-r` to just generate the report file into `atlas/reviews/` before deciding).
+Once a month, `/review-knowledge -w 30` proposes what to distill, archive or map, and checks your knowledge notes for contradictions. Approve or reject each suggestion.
+
+If you know you will forget, automate the reminder: `/sb-init` (step 6) can schedule `basic-memory/scripts/curation_reminder.py` weekly on macOS, Linux, or Windows. It drops a note in `inbox/` and fires a system notification. You then open an agent session and run `/weekly-review`.
 
 ## Week 2 and beyond
 
 - The third time you explain or do the same thing, `/to-knowledge` it into `knowledge/`.
-- When `inbox/` items are 7 days old, `/review-knowledge` will nag you. Listen to it.
+- Start the day with `/today`: it writes a morning briefing into your journal entry (open next steps, what others owe you, people to get back to, decisions due).
+- When `inbox/` items are 7 days old, `/weekly-review` will nag you. Listen to it.
 - Check `/sb-doctor` once a month: it reports orphan notes, broken conventions, and frontmatter drift.
 - When a topic accumulates 10+ notes, `/to-map` gives it a map.
 - Read what your second brain learned: `/weekly-review` opens on it, `/to-reading` shows any note in your format, and `/mark-read` records that you read it and takes your corrections. Agents may distill without you, reading is what keeps the knowledge yours.

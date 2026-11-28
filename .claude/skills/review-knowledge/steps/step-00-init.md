@@ -19,7 +19,8 @@ next_step: steps/step-01-scan.md
 - **Flag `-s`**: `full`, any zone listed in the `zones` array of `.sb-config.json`, `knowledge`, or `topics` -> `{scope}` (default `full`). A zone absent from that array was pruned at init and is not a valid scope.
 - **Flag `-w`**: integer -> `{window_days}` (default 30, used to qualify "recent")
 - **Flag `-min`**: integer -> `{min_inactive_months}` (default 6, threshold for archive)
-- **Flag `-only`**: `distill,archive,moc,prune` (combination) -> `{only_filter}` (default all 4). `prune` is reported only, never executed.
+- **Flag `-only`**: `distill,archive,moc,prune,lint` (combination) -> `{only_filter}` (default `distill,archive,moc,prune`, plus `lint` when `{window_days}` >= 30). `prune` and `lint` are reported only, never executed.
+- **Flag `-revisit`**: integer, default 5 -> `{revisit_n}`. When set, skip every other scan and go to section 7 of step-01. A revisit writes links into notes, so it is refused with `-r` (report-only never writes into notes) and with `-a` (every link is the owner's choice): if `-revisit` is combined with either, explain that and stop.
 - **Flag `-a`**: boolean -> `{auto_mode}`
 - **Flag `-r`**: boolean -> `{report_mode}` (report-only: scan and write the report to `atlas/reviews/`, no questions, no delegation; designed for scheduled headless runs)
 

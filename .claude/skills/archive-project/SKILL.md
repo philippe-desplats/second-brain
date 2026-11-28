@@ -1,12 +1,13 @@
 ---
 name: archive-project
 description: "Archive an inactive project, client, partner, or internal project from sources/ into archives/. Confirms inactivity, physically moves the folder (git mv preserves history), updates the incoming references (other projects that point to the archived one), regenerates the static indexes, and runs Basic Memory reindex. Policy: physical move WITHOUT a redundant status. Use when a project is marked `status: done` or `status: cancelled` for 6+ months, or on an explicit decision to archive."
-allowed-tools: Bash Read Write Edit Glob Grep AskUserQuestion TaskCreate TaskUpdate
+allowed-tools: Bash Read Write Edit Glob Grep
 ---
 
 ## Arguments
 
 `/archive-project <slug-or-path> [-t client|partner|internal|personal] [-f force] [-a auto] [--dry-run]`
+`/archive-project --post-mortem-only <project-path>`
 
 Flags, input and examples are detailed below.
 
@@ -29,6 +30,7 @@ Out of scope: archiving `.claude/`, `basic-memory/`, `atlas/`, `knowledge/` (non
 /archive-project legacy-migration --dry-run            # simulate, show what would happen
 /archive-project legacy-migration -a                   # auto, skip confirmations
 /archive-project legacy-migration -f                   # force, ignore the 6-month inactivity check
+/archive-project --post-mortem-only sources/clients/globex/website   # write the post-mortem only, no move, whatever the inactivity
 ```
 
 </quick_start>
@@ -41,11 +43,12 @@ Out of scope: archiving `.claude/`, `basic-memory/`, `atlas/`, `knowledge/` (non
 | `-f` | `--force` | Skip the "inactive for 6 months" check, archive directly |
 | `-a` | `--auto` | Skip user confirmations |
 | `--dry-run` | no value | Show what would be done without executing |
+| | `--post-mortem-only {project path}` | Run only the post-mortem (section 5b of step-01): compile the facts, ask the owner 3 questions, write the retrospective note in the project folder, log, then stop. Nothing is moved, the inactivity check does not apply. Used by `/weekly-review` for finished projects without a post-mortem |
 
 </flags>
 
 <workflow>
-1. **Init** -> Parse args, resolve the source path, deduce the type
+1. **Init** -> Parse args, resolve the source path, deduce the type (with `--post-mortem-only`, check the path and jump to the post-mortem)
 2. **Confirm** -> Present the state (last activity, incoming refs), ask for validation
 3. **Move** -> git mv into archives/, update the parent AGENTS.md if applicable
 4. **Reindex** -> Regenerate the static indexes, run Basic Memory reindex
@@ -77,6 +80,7 @@ Out of scope: archiving `.claude/`, `basic-memory/`, `atlas/`, `knowledge/` (non
 | `{dry_run}` | boolean | step-00 |
 | `{auto_mode}` | boolean | step-00 |
 | `{force_mode}` | boolean | step-00 |
+| `{post_mortem_only}` | boolean | step-00 |
 
 </state_variables>
 

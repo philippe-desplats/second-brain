@@ -10,6 +10,9 @@ schema:
   reminder?(array): string, "memory aid"
   task?(array): string, "task to do"
   feedback?(array): string, "owner feedback after reading, dated, written by /mark-read"
+  prompt?(array): string, "recall question written by the owner, never generated"
+  lesson?(array): string, "in a retrospective, the lesson the owner keeps from a finished project"
+  outcome?(array): string, "on a decision, what actually happened, dated, written by /mark-read --outcome"
   client?: ClientContext, "client involved if relevant"
   partner?: PartnerContext, "partner involved if relevant"
   about?: Topic, "topic or project involved"
@@ -29,6 +32,8 @@ settings:
     - checkpoint
     - reminder
     - todo
+    - til
+    - retrospective
     - other
     subtype?(enum):
     - moc
@@ -57,6 +62,14 @@ settings:
     - agent
     owner_reviewed?: string, "date the owner read the note, YYYY-MM-DD, set by /mark-read"
     rating?: integer, "usefulness from 1 to 7, given by the owner through /mark-read"
+    confidence?(enum):
+    - low
+    - medium
+    - high
+    expected_outcome?: string, "on a decision, what should happen if it was right"
+    review_on?: string, "on a decision, YYYY-MM-DD when to compare the outcome with reality"
+    outcome?: string, "on a decision, what actually happened, written by /mark-read --outcome"
+    reusable?: boolean, "a part worth reusing in later work, offered by /write-proposal"
 ---
 
 # Schema, Note
@@ -92,6 +105,8 @@ Use `note` when no other type fits. If the content grows (more than 50 lines) or
 - `checkpoint`, status point of a project
 - `reminder`, reminder of an action to take
 - `todo`, operational checklist
+- `til`, something learned today, short, in the owner's words
+- `retrospective`, post-mortem of a finished project: goals, what worked, what did not, the lesson
 - `other`, case not covered
 
 ## Daily journal
@@ -116,6 +131,9 @@ Free categories depending on the context. A few useful examples:
 - `[reminder]` memory aid
 - `[task]` task to do
 - `[feedback]` the owner's feedback after reading, dated, written by `/mark-read`
+- `[prompt]` a recall question the owner wrote, shown by `/to-reading` and the weekly review, never generated
+- `[outcome]` on a decision, what actually happened, dated, written by `/mark-read --outcome`. A decision is due when `review_on` is today or earlier and `outcome` is empty
+- `[lesson]` in a retrospective, the lesson the owner keeps from a finished project, read first by `/review-knowledge`
 
 ## Typed relations in the frontmatter
 
